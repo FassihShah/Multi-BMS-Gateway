@@ -7,6 +7,7 @@ from threading import Event
 from ..core.clock import Clock
 from ..core.registry import Registry
 from ..core.virtual_bms import AggregateBms, VirtualBms
+from ..diagnostics.recorder import EventRecorder
 from ..diagnostics.snapshots import Published, Publisher
 from ..drivers.inverter_synthetic import SyntheticInverterProfile
 from ..drivers.inverter_synthetic_aggregate import SyntheticAggregateProfile
@@ -31,6 +32,7 @@ class LiveSimulation:
         sink: InProcessSink,
         publisher: Publisher,
         permissions_for_s: float,
+        recorder: EventRecorder | None = None,
     ) -> None:
         self._devices = devices
         self._clock = clock
@@ -43,6 +45,7 @@ class LiveSimulation:
         self._permissions_for_s = permissions_for_s
         self._started = clock.monotonic()
         self._replies_sent = 0
+        self._recorder = recorder
 
     def tick(self) -> None:
         permissions = self._clock.monotonic() - self._started < self._permissions_for_s
@@ -63,19 +66,20 @@ class LiveSimulation:
         composed = None
         if isinstance(self._virtual_bms, AggregateBms):
             composed = self._virtual_bms.view()
-        self._publisher.publish(
-            Published(
-                snapshot=self._registry.snapshot(),
-                decision=decision,
-                aggregate=composed,
-                profile_id=self._profile.profile_id,
-                replied_this_cycle=submitted,
-                last_submission=records[-1] if records else None,
-                replies_sent=self._replies_sent,
-                last_reply=last_reply,
-                published_at_monotonic=self._clock.monotonic(),
-            )
+        published = Published(
+            snapshot=self._registry.snapshot(),
+            decision=decision,
+            aggregate=composed,
+            profile_id=self._profile.profile_id,
+            replied_this_cycle=submitted,
+            last_submission=records[-1] if records else None,
+            replies_sent=self._replies_sent,
+            last_reply=last_reply,
+            published_at_monotonic=self._clock.monotonic(),
         )
+        self._publisher.publish(published)
+        if self._recorder:
+            self._recorder.observe(published)
 
     def run(self, stop: Event) -> None:
         try:

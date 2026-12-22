@@ -5,24 +5,21 @@ from typing import Any
 from uuid import uuid4
 
 from fastapi import FastAPI, Request, Response
+from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.trustedhost import TrustedHostMiddleware
 from fastapi.responses import JSONResponse
 
 from ..core.models import DeviceSnapshot
 from ..diagnostics.snapshots import Published, Publisher
 from ..safety.evaluator import Decision
+from .errors import ApiError
+from .events import Events, event_router
 
 LOCAL_HOSTS = ["127.0.0.1", "localhost"]
 _Json = dict[str, Any]
 
 
-class _ApiError(Exception):
-    def __init__(self, status: int, code: str) -> None:
-        self.status = status
-        self.code = code
-
-
-def create_app(publisher: Publisher) -> FastAPI:
+def create_app(publisher: Publisher, events: Events | None = None) -> FastAPI:
     # The interactive docs pages load assets from the internet, so they are off.
     app = FastAPI(title="Gateway diagnostics", docs_url=None, redoc_url=None)
 
@@ -36,16 +33,26 @@ def create_app(publisher: Publisher) -> FastAPI:
 
     app.add_middleware(TrustedHostMiddleware, allowed_hosts=LOCAL_HOSTS)
 
-    @app.exception_handler(_ApiError)
-    async def api_error(request: Request, error: _ApiError) -> JSONResponse:
+    @app.exception_handler(ApiError)
+    async def api_error(request: Request, error: ApiError) -> JSONResponse:
         return JSONResponse(
             {"code": error.code, "request_id": uuid4().hex}, status_code=error.status
         )
 
+    @app.exception_handler(RequestValidationError)
+    async def invalid(request: Request, error: RequestValidationError) -> JSONResponse:
+        # The default body echoes the input; this one does not.
+        return JSONResponse(
+            {"code": "invalid_parameter", "request_id": uuid4().hex}, status_code=422
+        )
+
+    if events is not None:
+        app.include_router(event_router(events))
+
     def latest() -> Published:
         published = publisher.latest()
         if published is None:
-            raise _ApiError(503, "no_snapshot_yet")
+            raise ApiError(503, "no_snapshot_yet")
         return published
 
     def envelope(published: Published) -> _Json:
@@ -67,6 +74,13 @@ def create_app(publisher: Publisher) -> FastAPI:
                 "process": "ok",
                 "worker": "failed" if publisher.worker_failed else "running",
                 "snapshot_age_s": publisher.age_s(published) if published else None,
+                "event_history": None
+                if events is None
+                else {
+                    "degraded": events.writer.degraded,
+                    "write_errors": events.writer.write_errors,
+                    "dropped": events.writer.dropped,
+                },
             },
             status_code=200 if ok else 503,
         )
@@ -103,7 +117,7 @@ def create_app(publisher: Publisher) -> FastAPI:
         for device in published.snapshot.devices:
             if device.device_id == device_id:
                 return envelope(published) | {"device": _device(device)}
-        raise _ApiError(404, "unknown_device")
+        raise ApiError(404, "unknown_device")
 
     @app.get("/api/v1/aggregate")
     def composed() -> _Json:

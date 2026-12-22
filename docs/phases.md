@@ -110,7 +110,7 @@ Expected work in Compatibility matrix, profile evidence register, provisional BO
 
 ### TASK-006 · Publish a distinct simulated aggregate
 
-Status: In review. Local checks passed on Windows. Hosted CI and peer review are pending.
+Status: In review, merged into `main`. Local checks and hosted CI passed. Peer review is pending.
 
 Exercise the explicit Week 2 fixed-membership safety policy in F03 and AT-STATE-002-03. Implement only defined synthetic composition with documented inputs. Keep per-device state intact and reject multi-device configuration on any physical path.
 
@@ -135,6 +135,8 @@ Expected work in Battery driver, passive transport interface, protocol map, refe
 **Done when:** Reviewer traces each supported field to source and resolution. Record replay and observed hardware results separately. A single physical reference comparison requires approved observation. Record AT-BAT-001-01, AT-BAT-001-02, AT-BAT-002-01 at the evidence level reached.
 
 ### TASK-009 · Record bounded events and expose protected export
+
+Status: In review. Local checks passed on Windows. Hosted CI, peer review and the limit values are pending.
 
 Implement local event storage, paging, redaction and independently authorized bounded export. Obtain settings for retention and export access from the technical lead. Use configured test limits for automated checks.
 

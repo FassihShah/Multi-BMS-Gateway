@@ -1,6 +1,26 @@
 # Smart Logics gateway execution memory
 
-Checkpoint: 2026-12-22. Week 2 work started. TASK-001 to TASK-004 and the TASK-005 records are merged into `main`; TASK-005 stays open for equipment details. TASK-006 is implemented on `task/006-synthetic-aggregate`. Peer review and the offline reproduction on a fresh laptop are still open.
+Checkpoint: 2026-12-22. Week 2. TASK-001 to TASK-004, TASK-006 and the TASK-005 records are merged into `main`; TASK-005 stays open for equipment details. TASK-009 is implemented on `task/009-event-history`. Peer review and the offline reproduction on a fresh laptop are still open.
+
+## TASK-009
+
+The communication worker turns changes between snapshots into [events](../src/multi_bms_gateway/diagnostics/recorder.py) and queues them; a separate thread writes them to a bounded [SQLite store](../src/multi_bms_gateway/diagnostics/event_store.py). Nothing in the safety path reads the store.
+
+Choices made during implementation, for review:
+
+- Retention and export limits in `settings.py` are placeholders (10,000 rows, 7 days; export 1,000 rows, 1 MiB, 1 day, 10 requests a minute). The technical lead has not set them.
+- The export credential comes from `GATEWAY_EXPORT_CREDENTIAL`; without it export is disabled. Every attempt within the rate limit is audited.
+- Only short identifiers, reason codes and listed detail keys are stored. Anything else is redacted.
+- A failed batch is dropped and counted, not retried.
+- Not covered: event loss on a killed process, disk-full on real hardware, and startup or restart events.
+
+| Test | Result | Limit of the evidence |
+| --- | --- | --- |
+| AT-DIAG-002-01 | Passed | Placeholder limits. |
+| AT-DIAG-001-02 | API part passed | Write methods are rejected on the new routes. Dashboard belongs to TASK-010. |
+| AT-SEC-001-01 | Passed for stored, listed and exported events and logs | No configuration export or backup exists yet. |
+
+Ruff, strict mypy, `pip check` and 83 tests passed locally. A live run recorded the permission expiry and returned an authorized export.
 
 ## TASK-006
 

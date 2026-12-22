@@ -52,6 +52,20 @@ class AggregateSettings(BaseModel):
     profile: Literal["synthetic-aggregate-v1"]
 
 
+class EventSettings(BaseModel):
+    """Test values. Retention and export limits await the technical lead."""
+
+    model_config = _STRICT
+
+    database: str = Field(default="var/events.sqlite3", min_length=1)
+    max_rows: int = Field(default=10_000, ge=1, le=1_000_000)
+    max_age_s: float = Field(default=604_800, gt=0, allow_inf_nan=False)
+    export_max_rows: int = Field(default=1_000, ge=1, le=10_000)
+    export_max_bytes: int = Field(default=1_048_576, ge=1_024, le=10_485_760)
+    export_max_range_s: float = Field(default=86_400, gt=0, allow_inf_nan=False)
+    export_requests_per_minute: int = Field(default=10, ge=1, le=600)
+
+
 class SimulationSettings(BaseModel):
     model_config = _STRICT
 
@@ -64,6 +78,7 @@ class SimulationSettings(BaseModel):
     # Exactly one of these feeds the synthetic inverter.
     virtual_bms: VirtualBmsSettings | None = None
     aggregate: AggregateSettings | None = None
+    events: EventSettings = Field(default_factory=EventSettings)
 
     @model_validator(mode="after")
     def unique_identities(self) -> Self:

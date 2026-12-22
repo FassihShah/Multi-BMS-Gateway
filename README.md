@@ -40,6 +40,12 @@ python -m multi_bms_gateway.main --config config/simulation-aggregate.yaml
 
 This scenario feeds the synthetic peer from sim-A and sim-B as one fixed pair; add `--serve` to read it at `/api/v1/aggregate`. A direction is permitted only if both batteries allow it on fresh evidence, with the smaller of their two limits. A fault, unknown fault information or a silent battery blocks both directions. The SoC is weighted by made-up capacities and is for display only. These rules are test definitions and must not be applied to real batteries.
 
+## Event history and export
+
+With `--serve`, changes in safety state, device health and replies, rejected frames, denied outputs and export attempts are kept in `var/events.sqlite3`, bounded by row count and age. Read them newest first at `/api/v1/events`; follow `next_cursor` for older pages.
+
+Export is disabled unless `GATEWAY_EXPORT_CREDENTIAL` is set in the server's environment. `/api/v1/events/export?start=...&end=...` then needs `Authorization: Bearer <credential>`, takes times with a time zone, and is limited in range, rows, bytes and request rate. Do not put the credential in a URL or a config file. If storage fails, the gateway keeps running and `/health` reports the event history as degraded.
+
 ## Verify changes
 
 ```sh
