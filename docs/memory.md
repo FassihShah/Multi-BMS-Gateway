@@ -1,6 +1,14 @@
 # Smart Logics gateway execution memory
 
-Checkpoint: 2026-12-22. Week 1, M0. TASK-001 to TASK-003 are merged into `main`; peer review is still to be recorded. TASK-004 is implemented on `task/004-m0-local-api`.
+Checkpoint: 2026-12-22. Week 1. The four M0 tickets, TASK-001 to TASK-004, are merged into `main`. Peer review and the offline reproduction on a fresh laptop are still open. TASK-005 is started on `task/005-equipment-evidence`.
+
+## TASK-005
+
+Added the [compatibility matrix](compatibility-matrix.md) and [hardware list](hardware-bom.md). The ticket stays open: no unit label, firmware, region, inventory or named reviewer is recorded, and no landed price was compared.
+
+| Test | Result | Limit of the evidence |
+| --- | --- | --- |
+| AT-AUD-001-01 | Partly run | A synthetic field traces to the register and its test, a denied output to `tests/test_safety.py`, and the S7 claim to an explicit gap. Retention and export settings do not exist yet. |
 
 ## TASK-004
 

@@ -17,6 +17,8 @@ For each row record profile and device identities, bus role, frame type and iden
 
 ### Real equipment · evidence pending
 
+Unit identity, access rights, reviewers and compatibility claims are tracked in the [compatibility matrix](compatibility-matrix.md).
+
 | Target / question | Identifier, format, byte order, scale, units | Direction or roles to establish | Timing, startup, faults and loss | Evidence source / disposition |
 | --- | --- | --- | --- | --- |
 | Pylontech reference battery · telemetry, permissions and limits | Unknown for all fields | Confirm which messages the battery sends and whether it waits for a request | Unknown, including behavior after loss | Unverified. Obtain exact-unit documentation and baseline per TASK-017. |
