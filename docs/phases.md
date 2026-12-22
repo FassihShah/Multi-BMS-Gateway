@@ -148,7 +148,7 @@ Expected work in SQLite writer, event routes, snapshot API, access tests.
 
 ### TASK-010 · Show field quality and decision evidence on the dashboard
 
-Status: In review. Automated checks and a browser walkthrough passed on Windows. Screen reader, zoom, contrast, hosted CI and peer review are pending.
+Status: In review, merged into `main`. Automated checks, hosted CI and a browser walkthrough passed. Screen reader, zoom, contrast and peer review are pending.
 
 Build Overview, Batteries, Inverter and Events using the approved design. Include the export flow, keyboard navigation and last-reported state after lost API contact. Use a synthetic inverter until real profile evidence exists.
 
@@ -157,6 +157,8 @@ Expected work in Dashboard, API-contract fixtures, UI walkthroughs.
 **Done when:** A reviewer locates the expired permission, distinguishes stale data from API loss and follows the decision into events. Record keyboard, viewport, denied-export and no-control checks. Record AT-DIAG-001-01, AT-UX-001-01 at the evidence level reached.
 
 ### TASK-011 · Prove revocation, restart and overload behavior
+
+Status: In review. Mock-harness and integration tests passed on Windows. No bench operation is enabled. Hosted CI and peer review are pending.
 
 Cover positive supervised sends, grant expiry/revocation and separately approved fault responses using spy backends as specified in F04. Exercise all four mode policies using doubles. Implement run-scoped local authorization handling for bench use in isolation. Inject expiry after encoding, full queues, logging failure, restart and an old grant. Do not enable bench operation.
 

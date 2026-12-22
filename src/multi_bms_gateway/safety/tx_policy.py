@@ -6,6 +6,8 @@ from dataclasses import dataclass
 from typing import Protocol
 
 from ..interfaces.inverter_sink import InProcessSink
+from .evaluator import Decision
+from .session import Role, Session
 
 
 class Authority(Protocol):
@@ -26,6 +28,8 @@ class Proposal:
     decision: Authority
     frame_id: int
     payload: bytes
+    role: Role = "normal"
+    authorization: int = 0  # session generation when the payload was encoded
 
 
 @dataclass(frozen=True)
@@ -44,11 +48,14 @@ class OutputGate:
         sink: InProcessSink,
         current_decision: Callable[[], Authority],
         max_records: int = 100,
+        session: Session | None = None,
     ) -> None:
         if type(sink) is not InProcessSink:
             raise TypeError("only the in-process sink is permitted")
         self._sink = sink
         self._current_decision = current_decision
+        # Supervised policy. Without it no fault response can be sent at all.
+        self._session = session
         self._records: deque[SubmitRecord] = deque(maxlen=max_records)
 
     @property
@@ -56,9 +63,11 @@ class OutputGate:
         return tuple(self._records)
 
     def submit(self, proposal: Proposal) -> bool:
-        reason = self._denial(proposal.decision)
+        reason = self._denial(proposal)
         if reason is None:
             self._sink.send(proposal.frame_id, proposal.payload)
+            if self._session:
+                self._session.sent(proposal.role)
         self._records.append(
             SubmitRecord(
                 submitted=reason is None,
@@ -69,15 +78,43 @@ class OutputGate:
         )
         return reason is None
 
-    def _denial(self, proposed: Authority) -> str | None:
+    def _denial(self, proposal: Proposal) -> str | None:
+        proposed = proposal.decision
         if not self._sink.connected:
+            if self._session:
+                self._session.fault("link_down")
             return "link_down"
         current = self._current_decision()
         if current.run_id != proposed.run_id:
             return "wrong_run"
-        if not current.may_reply:
+        if self._session:
+            reason = self._session_denial(self._session, proposal, current)
+            if reason:
+                return reason
+        elif proposal.role != "normal":
+            return "no_fault_policy"
+        # A fault response is defined by the policy, not by battery evidence.
+        if proposal.role == "normal" and not current.may_reply:
             return "no_current_authority"
         # Covers expiry, new updates, faults and any other change since encoding.
         if current != proposed:
             return "decision_changed"
         return None
+
+    def _session_denial(
+        self, session: Session, proposal: Proposal, current: Authority
+    ) -> str | None:
+        # Supervised sends are defined for one named battery, not an aggregate.
+        if not isinstance(current, Decision):
+            return "unsupported_decision"
+        return session.denial(
+            role=proposal.role,
+            run_id=current.run_id,
+            source_device_id=current.source_device_id,
+            source_mode=current.source_mode,
+            profile_id=current.profile_id or "",
+            state=current.state,
+            generation=proposal.authorization,
+            frame_id=proposal.frame_id,
+            payload=proposal.payload,
+        )

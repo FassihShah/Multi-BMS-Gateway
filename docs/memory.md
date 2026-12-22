@@ -1,6 +1,24 @@
 # Smart Logics gateway execution memory
 
-Checkpoint: 2026-12-22. Week 3. TASK-001 to TASK-004, TASK-006, TASK-007 (artificial traces), TASK-009 and the TASK-005 records are merged into `main`; TASK-005 stays open for equipment details. TASK-010 is implemented on `task/010-dashboard`. Peer review and the offline reproduction on a fresh laptop are still open.
+Checkpoint: 2026-12-22. Week 3. TASK-001 to TASK-004, TASK-006, TASK-007 (artificial traces), TASK-009, TASK-010 and the TASK-005 records are merged into `main`; TASK-005 stays open for equipment details. TASK-011 is implemented on `task/011-revocation-restart`. Peer review and the offline reproduction on a fresh laptop are still open.
+
+## TASK-011
+
+A [session policy](../src/multi_bms_gateway/safety/session.py) holds run-scoped grants in memory and the [output gate](../src/multi_bms_gateway/safety/tx_policy.py) consults it at submission. The application never builds a session; only the [mock harness](../tests/test_supervision.py) does, with the in-process sink as the spy.
+
+Choices made during implementation, for review:
+
+- A grant is bound to run, source battery, interface and profile. The interface is part of the grant but is not checked against a real adapter.
+- A native fault or a lost link latches the session until an explicit recovery, followed by a new grant. A link loss is noticed when a send is attempted.
+- One defined fault response can pass once per fault, under its own grant.
+- The harness relabels simulated evidence as `mock_physical`. No commissioning record, operator channel or activation interface exists.
+- A full simulation queue rejects new frames. Treating input overrun as a latched fault belongs with the CAN adapters.
+
+| Test | Result | Limit of the evidence |
+| --- | --- | --- |
+| AT-SAFE-002-01, 002-03, 002-04 | Passed in the mock harness | No physical backend or verified profile. |
+| AT-SAFE-003-01, 003-02 | Passed in the mock harness | The fault response is a fixture, not an equipment policy. |
+| AT-REL-001-01 | Passed | Simulation queues and an unwritable event database. No timing or load measurement. |
 
 ## TASK-010
 
