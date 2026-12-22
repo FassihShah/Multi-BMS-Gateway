@@ -60,7 +60,7 @@ Expected modules and records are implementation targets. Each ticket has the sco
 
 ### TASK-001 · Create the simulation-only package and CI
 
-Status: In review. Local startup and acceptance checks passed on Windows, and hosted CI passed for `709ba07`.
+Status: In review, merged into `main`. Local startup and acceptance checks passed on Windows, and hosted CI passed for `709ba07`.
 
 Add the install manifest, mode validation, a fake clock interface and a clean-install CI job. Physical adapters are absent from the M0 runtime.
 
@@ -70,7 +70,7 @@ Expected work in Package entry point, settings, CI, installation notes.
 
 ### TASK-002 · Publish two independent battery snapshots
 
-Status: In review. Local acceptance checks passed on Windows. Hosted CI and peer review are pending.
+Status: In review, merged into `main`. Local acceptance checks and hosted CI passed. Peer review is to be recorded.
 
 Register independent A and B drivers per the evidence register. Verify equivalent normalized fields and add-driver isolation under AT-SIM-003-01/02. Feed interleaved artificial frames from two configured devices into the typed registry. Track provenance, units, field age and ordered updates. Use a deterministic clock.
 
@@ -80,7 +80,7 @@ Expected work in Simulator, synthetic decoder, registry, field-quality tests.
 
 ### TASK-003 · Deliver a synthetic inverter reply through safety checks
 
-Status: In review. Local acceptance checks passed on Windows. Hosted CI and peer review are pending.
+Status: In review, merged into `main`. Local acceptance checks and hosted CI passed. Peer review is to be recorded.
 
 Select sim-A alone for M0; retain sim-B only in diagnostics. Exercise AT-INV-001-03. Evaluate native flags, limits and faults. Encode synthetic state and submit only through the policy gate to an in-process peer. Keep live encoding outside this ticket.
 
@@ -89,6 +89,8 @@ Expected work in Safety evaluator, inverter profile interface, synthetic peer.
 **Done when:** A healthy synthetic exchange succeeds. A withheld or expired permission cannot authorize the affected output, including when it expires between encoding and submission. Record AT-SAFE-001-01, AT-SAFE-002-02, AT-INV-001-01 at the evidence level reached.
 
 ### TASK-004 · Demonstrate M0 through the normal entry point
+
+Status: In review. Local checks passed on Windows. The offline reproduction on a fresh laptop, hosted CI and peer review are pending.
 
 Expose local read-only gateway and battery snapshots. Publish the laptop command and demonstrate the stale-permission case with the peer and API. Dashboard work starts later.
 

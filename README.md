@@ -1,6 +1,6 @@
 # Smart Logics Multi-BMS Gateway
 
-The laptop simulation runs two synthetic batteries (sim-A and sim-B) with different artificial frame layouts into one normalized registry. It validates the configuration, plays a three-second scripted scenario on a manual clock, prints three JSON lines and exits: a startup event, a snapshot of both devices, then the inverter exchange. Each second the safety evaluator judges sim-A and a synthetic inverter peer receives a reply only if the output gate allows it. Two replies are sent. After two seconds sim-A's permissions, limits and fault evidence are stale while its voltage and SoC stay valid, so nothing more is sent. sim-B is shown but never feeds the peer. The API is a later M0 ticket.
+The laptop simulation runs two synthetic batteries (sim-A and sim-B) with different artificial frame layouts into one normalized registry. It validates the configuration, plays a three-second scripted scenario on a manual clock, prints three JSON lines and exits: a startup event, a snapshot of both devices, then the inverter exchange. Each second the safety evaluator judges sim-A and a synthetic inverter peer receives a reply only if the output gate allows it. Two replies are sent. After two seconds sim-A's permissions, limits and fault evidence are stale while its voltage and SoC stay valid, so nothing more is sent. sim-B is shown but never feeds the peer. See below for the API.
 
 ## Run locally
 
@@ -14,6 +14,23 @@ python -m multi_bms_gateway.main --config config/simulation.yaml
 ```
 
 Once installed, the startup check runs offline. The sample configuration selects an in-process destination and test-only freshness windows that are not hardware limits. Unsupported values or extra configuration keys exit with status 2 before transport creation.
+
+## Watch it through the local API
+
+```sh
+python -m multi_bms_gateway.main --serve --config config/simulation.yaml
+```
+
+This runs until Ctrl+C and listens on `127.0.0.1:8000` only (`--port` changes the port). Both batteries report every 0.25 s. They stop reporting permissions after 20 s (`--permissions-for` changes this).
+
+| Read (GET only) | What it shows |
+| --- | --- |
+| http://127.0.0.1:8000/health | 200 while the simulation loop is publishing |
+| http://127.0.0.1:8000/api/v1/gateway | Mode, safety state, battery health |
+| http://127.0.0.1:8000/api/v1/batteries | Every field with value, unit, quality and age |
+| http://127.0.0.1:8000/api/v1/inverter | Decision, reasons, whether a reply just went out, what the synthetic peer last received |
+
+To demonstrate the stale permission, read the inverter route before 20 s: `state` is `ready` and `replied_this_cycle` is true. Read it again after about 22 s: `charge.reasons` includes `permission_stale`, `replied_this_cycle` is false and `replies_sent` no longer grows, while `/api/v1/batteries` still shows a valid voltage. A response with `current: false` is the last reported state, not the present one.
 
 ## Verify changes
 
