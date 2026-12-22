@@ -1,6 +1,6 @@
 # Smart Logics Multi-BMS Gateway
 
-The laptop simulation runs two synthetic batteries (sim-A and sim-B) with different artificial frame layouts into one normalized registry. It validates the configuration, plays a three-second scripted scenario on a manual clock, prints two JSON lines and exits: a startup event, then a snapshot of both devices. In the snapshot, voltage and SoC are still valid while permissions, limits and fault evidence are stale. The safety evaluator, virtual inverter and API are later M0 tickets.
+The laptop simulation runs two synthetic batteries (sim-A and sim-B) with different artificial frame layouts into one normalized registry. It validates the configuration, plays a three-second scripted scenario on a manual clock, prints three JSON lines and exits: a startup event, a snapshot of both devices, then the inverter exchange. Each second the safety evaluator judges sim-A and a synthetic inverter peer receives a reply only if the output gate allows it. Two replies are sent. After two seconds sim-A's permissions, limits and fault evidence are stale while its voltage and SoC stay valid, so nothing more is sent. sim-B is shown but never feeds the peer. The API is a later M0 ticket.
 
 ## Run locally
 

@@ -1,6 +1,7 @@
 import argparse
 import json
 from collections.abc import Sequence
+from dataclasses import asdict
 from pathlib import Path
 from uuid import uuid4
 
@@ -10,7 +11,10 @@ from pydantic import ValidationError
 from .core.clock import ManualClock, SystemClock
 from .core.models import FieldGroup, SourceMode
 from .core.registry import DeviceBinding, Registry
+from .core.virtual_bms import VirtualBms
 from .drivers import BATTERY_DRIVERS
+from .drivers.inverter_synthetic import SyntheticInverterProfile
+from .interfaces.inverter_sink import InProcessSink
 from .interfaces.simulated import SimulationTransport
 from .settings import SimulationSettings
 from .simulator.scenario import run_scenario
@@ -53,13 +57,42 @@ def main(argv: Sequence[str] | None = None) -> int:
             }
         )
     )
+    profile = SyntheticInverterProfile()
+    sink = InProcessSink()
+    virtual_bms = VirtualBms(
+        registry, settings.virtual_bms.source_device_id, profile, sink
+    )
+    exchanges: list[dict[str, object]] = []
+
+    def respond(second: int) -> None:
+        decision, submitted = virtual_bms.respond()
+        exchanges.append(
+            {
+                "second": second,
+                "submitted": submitted,
+                "decision": decision.model_dump(mode="json"),
+            }
+        )
+
     run_scenario(
         [(d.interface, d.profile) for d in settings.devices],
         clock,
         transport,
         registry,
+        respond,
     )
     print(registry.snapshot().model_dump_json())
+    print(
+        json.dumps(
+            {
+                "event": "inverter_exchange",
+                "exchanges": exchanges,
+                "peer_received": [
+                    asdict(profile.decode(payload)) for _, payload in sink.received
+                ],
+            }
+        )
+    )
     return 0
 
 

@@ -80,6 +80,8 @@ Expected work in Simulator, synthetic decoder, registry, field-quality tests.
 
 ### TASK-003 · Deliver a synthetic inverter reply through safety checks
 
+Status: In review. Local acceptance checks passed on Windows. Hosted CI and peer review are pending.
+
 Select sim-A alone for M0; retain sim-B only in diagnostics. Exercise AT-INV-001-03. Evaluate native flags, limits and faults. Encode synthetic state and submit only through the policy gate to an in-process peer. Keep live encoding outside this ticket.
 
 Expected work in Safety evaluator, inverter profile interface, synthetic peer.

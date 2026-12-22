@@ -10,7 +10,7 @@ from multi_bms_gateway import main as cli
 
 def test_startup(capsys: pytest.CaptureFixture[str]) -> None:
     assert cli.main(["--config", "config/simulation.yaml"]) == 0
-    event, snapshot = map(json.loads, capsys.readouterr().out.splitlines())
+    event, snapshot, exchange = map(json.loads, capsys.readouterr().out.splitlines())
     assert event["event"] == "simulation_started"
     assert event["destination"] == "in-process"
     assert event["mode"] == "simulation"
@@ -22,6 +22,8 @@ def test_startup(capsys: pytest.CaptureFixture[str]) -> None:
         assert device["source_mode"] == "simulation"
         assert fields["voltage_v"]["quality"] == "valid"
         assert fields["charge_allowed"]["quality"] == "stale"
+    assert [e["submitted"] for e in exchange["exchanges"]] == [True, True, False, False]
+    assert len(exchange["peer_received"]) == 2
 
 
 @pytest.mark.parametrize(
@@ -67,3 +69,13 @@ def test_reject_unregistered_or_physical_device(
         cli.main(["--config", str(path)])
     assert rejected.value.code == 2
     factory.assert_not_called()
+
+
+def test_reject_unconfigured_virtual_bms_source(tmp_path: Path) -> None:
+    config = yaml.safe_load(Path("config/simulation.yaml").read_text("utf-8"))
+    config["virtual_bms"]["source_device_id"] = "sim-Z"
+    path = tmp_path / "invalid.yaml"
+    path.write_text(json.dumps(config), encoding="utf-8")
+    with pytest.raises(SystemExit) as rejected:
+        cli.main(["--config", str(path)])
+    assert rejected.value.code == 2

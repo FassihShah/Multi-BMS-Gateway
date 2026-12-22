@@ -47,6 +47,7 @@ class _Device:
     binding: DeviceBinding
     fields: dict[str, _Field] = field(default_factory=dict)
     received_at: datetime | None = None
+    revision: int = 0
 
 
 class Registry:
@@ -114,6 +115,7 @@ class Registry:
             self._reject(frame, "superseded")
         if changed:
             self._revision += 1
+            device.revision += 1
             if decoded.values:
                 device.received_at = frame.received_at
 
@@ -161,6 +163,7 @@ class Registry:
                 fields["faults"],
             ),
             received_at=device.received_at,
+            revision=device.revision,
             fields=tuple(fields.items()),
         )
 

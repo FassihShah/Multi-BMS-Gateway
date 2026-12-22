@@ -1,6 +1,7 @@
 from typing import Protocol
 
 from ..core.models import Decoded, Frame
+from ..safety.evaluator import Decision
 
 
 class BatteryDriver(Protocol):
@@ -8,3 +9,10 @@ class BatteryDriver(Protocol):
     supported_fields: frozenset[str]
 
     def decode(self, frame: Frame) -> Decoded: ...
+
+
+class InverterProfile(Protocol):
+    profile_id: str
+    frame_id: int
+
+    def encode(self, decision: Decision) -> bytes | None: ...

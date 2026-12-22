@@ -38,6 +38,7 @@ def run_scenario(
     clock: ManualClock,
     transport: SimulationTransport,
     registry: Registry,
+    after_ingest: Callable[[int], None] = lambda second: None,
 ) -> None:
     """Emit everything once, then refresh only measurements for three seconds.
 
@@ -55,3 +56,4 @@ def run_scenario(
                 permissions(transport, interface)
         while (frame := transport.receive()) is not None:
             registry.ingest(frame)
+        after_ingest(second)
