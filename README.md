@@ -32,6 +32,14 @@ This runs until Ctrl+C and listens on `127.0.0.1:8000` only (`--port` changes th
 
 To demonstrate the stale permission, read the inverter route before 20 s: `state` is `ready` and `replied_this_cycle` is true. Read it again after about 22 s: `charge.reasons` includes `permission_stale`, `replied_this_cycle` is false and `replies_sent` no longer grows, while `/api/v1/batteries` still shows a valid voltage. A response with `current: false` is the last reported state, not the present one.
 
+## Both batteries together
+
+```sh
+python -m multi_bms_gateway.main --config config/simulation-aggregate.yaml
+```
+
+This scenario feeds the synthetic peer from sim-A and sim-B as one fixed pair; add `--serve` to read it at `/api/v1/aggregate`. A direction is permitted only if both batteries allow it on fresh evidence, with the smaller of their two limits. A fault, unknown fault information or a silent battery blocks both directions. The SoC is weighted by made-up capacities and is for display only. These rules are test definitions and must not be applied to real batteries.
+
 ## Verify changes
 
 ```sh

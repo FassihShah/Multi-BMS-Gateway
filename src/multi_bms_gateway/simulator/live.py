@@ -6,9 +6,10 @@ from threading import Event
 
 from ..core.clock import Clock
 from ..core.registry import Registry
-from ..core.virtual_bms import VirtualBms
+from ..core.virtual_bms import AggregateBms, VirtualBms
 from ..diagnostics.snapshots import Published, Publisher
 from ..drivers.inverter_synthetic import SyntheticInverterProfile
+from ..drivers.inverter_synthetic_aggregate import SyntheticAggregateProfile
 from ..interfaces.inverter_sink import InProcessSink
 from ..interfaces.simulated import SimulationTransport
 from .scenario import EMITTERS
@@ -25,8 +26,8 @@ class LiveSimulation:
         clock: Clock,
         transport: SimulationTransport,
         registry: Registry,
-        virtual_bms: VirtualBms,
-        profile: SyntheticInverterProfile,
+        virtual_bms: VirtualBms | AggregateBms,
+        profile: SyntheticInverterProfile | SyntheticAggregateProfile,
         sink: InProcessSink,
         publisher: Publisher,
         permissions_for_s: float,
@@ -59,10 +60,15 @@ class LiveSimulation:
             reply = self._profile.decode(self._sink.received[-1][1])
             last_reply = tuple(asdict(reply).items())
         records = self._virtual_bms.gate.records
+        composed = None
+        if isinstance(self._virtual_bms, AggregateBms):
+            composed = self._virtual_bms.view()
         self._publisher.publish(
             Published(
                 snapshot=self._registry.snapshot(),
                 decision=decision,
+                aggregate=composed,
+                profile_id=self._profile.profile_id,
                 replied_this_cycle=submitted,
                 last_submission=records[-1] if records else None,
                 replies_sent=self._replies_sent,

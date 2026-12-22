@@ -124,6 +124,11 @@ def test_errors_and_host_check(demo: Demo) -> None:
     assert demo.client.get("/docs").status_code == 404
 
 
+def test_aggregate_route_names_the_single_source(demo: Demo) -> None:
+    body = demo.get("/api/v1/aggregate")
+    assert (body["kind"], body["source_device_id"]) == ("single_device", "sim-A")
+
+
 def test_no_snapshot_yet() -> None:
     client = TestClient(create_app(Demo().publisher), base_url="http://127.0.0.1")
     assert client.get("/api/v1/batteries").status_code == 503

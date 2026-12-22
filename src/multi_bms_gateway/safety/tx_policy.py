@@ -3,14 +3,27 @@
 from collections import deque
 from collections.abc import Callable
 from dataclasses import dataclass
+from typing import Protocol
 
 from ..interfaces.inverter_sink import InProcessSink
-from .evaluator import Decision
+
+
+class Authority(Protocol):
+    """Any frozen decision the gate can recheck by equality."""
+
+    @property
+    def run_id(self) -> str: ...
+
+    @property
+    def device_revision(self) -> int: ...
+
+    @property
+    def may_reply(self) -> bool: ...
 
 
 @dataclass(frozen=True)
 class Proposal:
-    decision: Decision
+    decision: Authority
     frame_id: int
     payload: bytes
 
@@ -29,7 +42,7 @@ class OutputGate:
     def __init__(
         self,
         sink: InProcessSink,
-        current_decision: Callable[[], Decision],
+        current_decision: Callable[[], Authority],
         max_records: int = 100,
     ) -> None:
         if type(sink) is not InProcessSink:
@@ -56,7 +69,7 @@ class OutputGate:
         )
         return reason is None
 
-    def _denial(self, proposed: Decision) -> str | None:
+    def _denial(self, proposed: Authority) -> str | None:
         if not self._sink.connected:
             return "link_down"
         current = self._current_decision()

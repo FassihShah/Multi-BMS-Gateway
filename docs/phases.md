@@ -110,6 +110,8 @@ Expected work in Compatibility matrix, profile evidence register, provisional BO
 
 ### TASK-006 · Publish a distinct simulated aggregate
 
+Status: In review. Local checks passed on Windows. Hosted CI and peer review are pending.
+
 Exercise the explicit Week 2 fixed-membership safety policy in F03 and AT-STATE-002-03. Implement only defined synthetic composition with documented inputs. Keep per-device state intact and reject multi-device configuration on any physical path.
 
 Expected work in Aggregation, settings, snapshot contracts.

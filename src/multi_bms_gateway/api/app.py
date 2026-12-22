@@ -10,6 +10,7 @@ from fastapi.responses import JSONResponse
 
 from ..core.models import DeviceSnapshot
 from ..diagnostics.snapshots import Published, Publisher
+from ..safety.evaluator import Decision
 
 LOCAL_HOSTS = ["127.0.0.1", "localhost"]
 _Json = dict[str, Any]
@@ -104,12 +105,27 @@ def create_app(publisher: Publisher) -> FastAPI:
                 return envelope(published) | {"device": _device(device)}
         raise _ApiError(404, "unknown_device")
 
+    @app.get("/api/v1/aggregate")
+    def composed() -> _Json:
+        published = latest()
+        if published.aggregate is None:
+            decision = published.decision
+            assert isinstance(decision, Decision)
+            return envelope(published) | {
+                "kind": "single_device",
+                "source_device_id": decision.source_device_id,
+            }
+        return envelope(published) | {
+            "kind": "synthetic_aggregate",
+            **published.aggregate.model_dump(mode="json"),
+        }
+
     @app.get("/api/v1/inverter")
     def inverter() -> _Json:
         published = latest()
         submission = published.last_submission
         return envelope(published) | {
-            "profile_id": "synthetic-inverter-v1",
+            "profile_id": published.profile_id,
             "peer": "synthetic, in-process",
             "decision": published.decision.model_dump(mode="json"),
             "last_submission": None
