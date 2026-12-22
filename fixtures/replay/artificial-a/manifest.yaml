@@ -1,0 +1,19 @@
+# Hand-made frames for the synthetic A profile. Not a recording of any equipment.
+fixture_id: artificial-a-v1
+origin: artificial
+rights:
+  granted_by: repository authors
+  reference: generated for this project's tests
+trace: trace.jsonl
+trace_sha256: 7aef509581e8618f38c19ec06aebb1a9d01a87ca6f908276179bd7abe5d79108
+start_utc: "2026-01-01T00:00:00+00:00"
+# Long enough after the last permission frame for it to expire.
+end_s: 5.0
+freshness_s:
+  measurement: 2.0
+  permission: 2.0
+devices:
+  - device_id: sim-A
+    interface: sim-a
+    profile: synthetic-a-v1
+source_device_id: sim-A

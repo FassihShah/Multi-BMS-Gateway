@@ -10,6 +10,7 @@ from pydantic import BaseModel, ConfigDict
 
 class SourceMode(StrEnum):
     SIMULATION = "simulation"
+    REPLAY = "replay"  # output is confined to a test sink
 
 
 class Quality(StrEnum):

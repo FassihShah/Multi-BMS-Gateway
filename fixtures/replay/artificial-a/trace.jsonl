@@ -1,0 +1,7 @@
+{"t": 0.0, "interface": "sim-a", "frame_id": 1281, "data": "00022003"}
+{"t": 0.0, "interface": "sim-a", "frame_id": 1282, "data": "030078005000"}
+{"t": 1.0, "interface": "sim-a", "frame_id": 1281, "data": "00021f03"}
+{"t": 1.0, "interface": "sim-a", "frame_id": 1282, "data": "030078005000"}
+{"t": 2.0, "interface": "sim-a", "frame_id": 1281, "data": "00021e03"}
+{"t": 2.0, "interface": "sim-a", "frame_id": 1282, "data": "030078005000"}
+{"t": 3.0, "interface": "sim-a", "frame_id": 1281, "data": "00021d03"}

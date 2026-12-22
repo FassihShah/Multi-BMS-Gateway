@@ -1,6 +1,21 @@
 # Smart Logics gateway execution memory
 
-Checkpoint: 2026-12-22. Week 2. TASK-001 to TASK-004, TASK-006 and the TASK-005 records are merged into `main`; TASK-005 stays open for equipment details. TASK-009 is implemented on `task/009-event-history`. Peer review and the offline reproduction on a fresh laptop are still open.
+Checkpoint: 2026-12-22. Week 2. TASK-001 to TASK-004, TASK-006, TASK-009 and the TASK-005 records are merged into `main`; TASK-005 stays open for equipment details. TASK-007 is implemented for artificial traces on `task/007-capture-replay`. Peer review and the offline reproduction on a fresh laptop are still open.
+
+## TASK-007
+
+[Replay](../src/multi_bms_gateway/simulator/replay.py) checks a whole fixture, then feeds it through the same registry, safety rules and output gate on the trace's own clock.
+
+Choices made during implementation, for review:
+
+- The safety evaluator now accepts `replay` provenance as well as `simulation`. The output gate still accepts only the in-process sink.
+- Replay uses one source battery and the synthetic inverter; the aggregate stays simulation-only.
+- Replay writes JSON lines to the console. It is not served by the API and records no events.
+- Limits: 1 MiB per file, 10,000 frames, eight data bytes per frame.
+
+| Test | Result | Limit of the evidence |
+| --- | --- | --- |
+| AT-SIM-002-01 | Passed on an artificial fixture | No authorized recording exists, so the real-trace case is blocked. |
 
 ## TASK-009
 

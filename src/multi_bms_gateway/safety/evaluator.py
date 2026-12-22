@@ -62,7 +62,7 @@ def evaluate(snapshot: RegistrySnapshot, source_device_id: str) -> Decision:
     )
     if device is None:
         return _closed(snapshot, source_device_id, None, "source_unknown")
-    if device.source_mode != SourceMode.SIMULATION:
+    if device.source_mode not in (SourceMode.SIMULATION, SourceMode.REPLAY):
         return _closed(snapshot, source_device_id, device, "mode_not_permitted")
 
     shared = [

@@ -120,6 +120,8 @@ Expected work in Aggregation, settings, snapshot contracts.
 
 ### TASK-007 · Replay authorized traces into a test sink
 
+Status: In review for artificial traces. The real-trace case is blocked: no permitted recording and no verified real profile exist. Hosted CI and peer review are pending.
+
 Add a replay clock, validation of fixture rights, identity and profile, and explicit replay provenance. The reader and rejection paths can be built on artificial traces pending an authorized recording.
 
 Expected work in Replay reader, test sink, fixture manifest.
@@ -136,7 +138,7 @@ Expected work in Battery driver, passive transport interface, protocol map, refe
 
 ### TASK-009 · Record bounded events and expose protected export
 
-Status: In review. Local checks passed on Windows. Hosted CI, peer review and the limit values are pending.
+Status: In review, merged into `main`. Local checks and hosted CI passed. Peer review and the limit values are pending.
 
 Implement local event storage, paging, redaction and independently authorized bounded export. Obtain settings for retention and export access from the technical lead. Use configured test limits for automated checks.
 
