@@ -40,6 +40,10 @@ python -m multi_bms_gateway.main --config config/simulation-aggregate.yaml
 
 This scenario feeds the synthetic peer from sim-A and sim-B as one fixed pair; add `--serve` to read it at `/api/v1/aggregate`. A direction is permitted only if both batteries allow it on fresh evidence, with the smaller of their two limits. A fault, unknown fault information or a silent battery blocks both directions. The SoC is weighted by made-up capacities and is for display only. These rules are test definitions and must not be applied to real batteries.
 
+## Dashboard
+
+With `--serve`, open `http://127.0.0.1:8000/`. It shows Overview, Batteries, Inverter and Events, works without internet access and has no controls over the gateway. To see the expired permission, start with `--permissions-for 20`, wait, then open sim-A. Stop the server with the page open to see the last reported view.
+
 ## Replay a trace
 
 ```sh

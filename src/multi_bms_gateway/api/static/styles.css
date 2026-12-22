@@ -1,0 +1,41 @@
+* { box-sizing: border-box; }
+body { margin: 0; background: #f4f7f8; color: #172b36; font: 16px/24px system-ui, sans-serif; overflow-wrap: anywhere; }
+header, main, .banner { max-width: 1280px; margin: 0 auto; padding: 12px 16px; }
+.strip, nav { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; }
+.brand { font-weight: 700; }
+.badge { border: 1px solid #667a83; border-radius: 8px; padding: 0 8px; }
+h1 { font-size: 28px; line-height: 36px; margin: 8px 0 16px; }
+h2 { font-size: 20px; line-height: 28px; margin: 0 0 8px; }
+a { color: #075a80; }
+a:not(:hover) { text-decoration: none; }
+nav a, td a, .action { display: inline-flex; align-items: center; min-height: 44px; min-width: 44px; }
+nav a[aria-current="page"] { font-weight: 700; text-decoration: underline; }
+button, input { font: inherit; min-height: 44px; border: 1px solid #667a83; border-radius: 8px; padding: 4px 12px; background: #fff; color: #172b36; }
+input { width: 100%; }
+:focus-visible { outline: 3px solid #075a80; outline-offset: 2px; }
+.skip { position: absolute; left: -999px; }
+.skip:focus { left: 8px; top: 8px; background: #fff; padding: 8px; }
+.banner { background: #fff; border: 2px solid #805200; color: #805200; font-weight: 700; }
+[hidden] { display: none !important; }
+.grid { display: grid; gap: 16px; grid-template-columns: 1fr; }
+@media (min-width: 1024px) { .grid { grid-template-columns: 1fr 1fr; } }
+section { background: #fff; border: 1px solid #c7d2d7; border-radius: 8px; padding: 16px; margin-bottom: 16px; }
+table { width: 100%; border-collapse: collapse; }
+th, td { text-align: left; vertical-align: top; padding: 4px 8px 4px 0; border-bottom: 1px solid #c7d2d7; font-variant-numeric: tabular-nums; }
+dl { display: grid; grid-template-columns: minmax(8rem, max-content) 1fr; gap: 4px 16px; margin: 0; }
+dt { color: #435862; }
+dd { margin: 0; }
+.meta { color: #435862; font-size: 14px; line-height: 20px; }
+.ok { color: #146143; }
+.warn { color: #805200; }
+.bad { color: #9f2832; }
+form { display: grid; gap: 8px; max-width: 28rem; }
+.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+@media (max-width: 599px) {
+  table, tbody, tr, td { display: block; }
+  thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  tr { border-bottom: 1px solid #667a83; padding: 8px 0; }
+  td { border: 0; padding: 2px 0; }
+  td::before { content: attr(data-label) ": "; color: #435862; }
+  dl { grid-template-columns: 1fr; }
+}

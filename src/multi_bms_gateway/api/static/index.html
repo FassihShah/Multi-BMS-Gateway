@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Smart Logics gateway</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/assets/styles.css">
+</head>
+<body>
+  <a class="skip" href="#main" id="skip">Skip to content</a>
+  <header>
+    <div class="strip">
+      <span class="brand">Smart Logics</span>
+      <span class="badge" id="mode">Mode unknown</span>
+      <span id="contact">Connecting…</span>
+    </div>
+    <nav aria-label="Main">
+      <a href="#/overview">Overview</a>
+      <a href="#/batteries">Batteries</a>
+      <a href="#/inverter">Inverter</a>
+      <a href="#/events">Events</a>
+    </nav>
+  </header>
+  <div id="banner" class="banner" hidden>
+    <span id="banner-text"></span>
+    <button type="button" id="retry">Retry</button>
+  </div>
+  <main id="main">
+    <h1 id="title" tabindex="-1">Gateway</h1>
+    <div id="view">Waiting for first snapshot.</div>
+  </main>
+  <p id="announce" class="visually-hidden" role="status"></p>
+  <noscript>This dashboard needs JavaScript. The API remains available under /api/v1.</noscript>
+  <script src="/assets/app.js"></script>
+</body>
+</html>

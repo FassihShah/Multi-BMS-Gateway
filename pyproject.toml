@@ -20,6 +20,9 @@ dev = ["httpx", "pytest", "ruff", "mypy", "types-PyYAML"]
 [project.scripts]
 multi-bms-gateway = "multi_bms_gateway.main:main"
 
+[tool.setuptools.package-data]
+"multi_bms_gateway.api" = ["static/*"]
+
 [tool.setuptools.packages.find]
 where = ["src"]
 
