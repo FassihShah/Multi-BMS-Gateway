@@ -1,6 +1,25 @@
 # Smart Logics gateway execution memory
 
-Checkpoint: 2026-12-22. Week 1. The four M0 tickets, TASK-001 to TASK-004, are merged into `main`. Peer review and the offline reproduction on a fresh laptop are still open. TASK-005 is started on `task/005-equipment-evidence`.
+Checkpoint: 2026-12-22. Week 2 work started. TASK-001 to TASK-004 and the TASK-005 records are merged into `main`; TASK-005 stays open for equipment details. TASK-006 is implemented on `task/006-synthetic-aggregate`. Peer review and the offline reproduction on a fresh laptop are still open.
+
+## TASK-006
+
+[Aggregation](../src/multi_bms_gateway/core/aggregation.py) composes one registry snapshot for a fixed pair, selected by `config/simulation-aggregate.yaml`. The default configuration still feeds the peer from sim-A alone.
+
+Choices made during implementation, for review:
+
+- "Both members healthy" is read as: fresh voltage and SoC, and a known empty fault list, for each member. Permission and limit evidence is judged per direction.
+- The aggregate reply (0x701) carries no voltage or SoC.
+- A missing capacity makes only the SoC unavailable.
+- The reported time to expiry is kept outside the decision the gate compares.
+
+| Test | Result | Limit of the evidence |
+| --- | --- | --- |
+| AT-STATE-002-01 | Passed | Fixture capacities. |
+| AT-STATE-002-02 | Passed | No physical path exists. Covers rejected configurations and a non-simulated member. |
+| AT-STATE-002-03 | Passed | Both synthetic layouts send permissions and faults in one frame, so single-direction expiry is injected into the snapshot. |
+
+Ruff, strict mypy and 75 tests passed locally.
 
 ## TASK-005
 

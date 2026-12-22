@@ -14,10 +14,11 @@ from .api.app import create_app
 from .core.clock import Clock, ManualClock, SystemClock
 from .core.models import FieldGroup, SourceMode
 from .core.registry import DeviceBinding, Registry
-from .core.virtual_bms import VirtualBms
+from .core.virtual_bms import AggregateBms, VirtualBms
 from .diagnostics.snapshots import Publisher
 from .drivers import BATTERY_DRIVERS
 from .drivers.inverter_synthetic import SyntheticInverterProfile
+from .drivers.inverter_synthetic_aggregate import SyntheticAggregateProfile
 from .interfaces.inverter_sink import InProcessSink
 from .interfaces.simulated import SimulationTransport
 from .settings import SimulationSettings
@@ -52,6 +53,10 @@ def main(argv: Sequence[str] | None = None) -> int:
         SystemClock() if args.serve else ManualClock(utc_now=SystemClock().utc())
     )
     transport = SimulationTransport(run_id, clock)
+    freshness = {
+        FieldGroup.MEASUREMENT: settings.freshness_s.measurement,
+        FieldGroup.PERMISSION: settings.freshness_s.permission,
+    }
     registry = Registry(
         run_id=run_id,
         source_mode=SourceMode.SIMULATION,
@@ -59,10 +64,7 @@ def main(argv: Sequence[str] | None = None) -> int:
             DeviceBinding(d.device_id, d.interface, BATTERY_DRIVERS[d.profile])
             for d in settings.devices
         ],
-        freshness_s={
-            FieldGroup.MEASUREMENT: settings.freshness_s.measurement,
-            FieldGroup.PERMISSION: settings.freshness_s.permission,
-        },
+        freshness_s=freshness,
         clock=clock,
     )
     print(
@@ -77,11 +79,25 @@ def main(argv: Sequence[str] | None = None) -> int:
             }
         )
     )
-    profile = SyntheticInverterProfile()
     sink = InProcessSink()
-    virtual_bms = VirtualBms(
-        registry, settings.virtual_bms.source_device_id, profile, sink
-    )
+    virtual_bms: VirtualBms | AggregateBms
+    profile: SyntheticInverterProfile | SyntheticAggregateProfile
+    if settings.aggregate:
+        profile = SyntheticAggregateProfile()
+        virtual_bms = AggregateBms(
+            registry,
+            tuple(settings.aggregate.members),
+            settings.aggregate.capacities,
+            freshness,
+            profile,
+            sink,
+        )
+    else:
+        assert settings.virtual_bms is not None
+        profile = SyntheticInverterProfile()
+        virtual_bms = VirtualBms(
+            registry, settings.virtual_bms.source_device_id, profile, sink
+        )
     if args.serve:
         publisher = Publisher(clock)
         simulation = LiveSimulation(
@@ -119,10 +135,14 @@ def main(argv: Sequence[str] | None = None) -> int:
         respond,
     )
     print(registry.snapshot().model_dump_json())
+    composed = {}
+    if isinstance(virtual_bms, AggregateBms):
+        composed["aggregate"] = virtual_bms.view().model_dump(mode="json")
     print(
         json.dumps(
             {
                 "event": "inverter_exchange",
+                **composed,
                 "exchanges": exchanges,
                 "peer_received": [
                     asdict(profile.decode(payload)) for _, payload in sink.received

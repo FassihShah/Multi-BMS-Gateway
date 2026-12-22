@@ -1,0 +1,22 @@
+# Week 2 scenario: the synthetic inverter is fed by both batteries together.
+mode: simulation
+source: synthetic
+profile: synthetic-demo
+destination: in-process
+freshness_s:
+  measurement: 2.0
+  permission: 2.0
+devices:
+  - device_id: sim-A
+    interface: sim-a
+    profile: synthetic-a-v1
+  - device_id: sim-B
+    interface: sim-b
+    profile: synthetic-b-v1
+aggregate:
+  members: [sim-A, sim-B]
+  # Artificial fixture weights in arbitrary units.
+  capacities:
+    sim-A: 1.0
+    sim-B: 3.0
+  profile: synthetic-aggregate-v1

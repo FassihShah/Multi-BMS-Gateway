@@ -9,7 +9,7 @@ from multi_bms_gateway.drivers.inverter_synthetic import (
     SyntheticInverterProfile,
 )
 from multi_bms_gateway.interfaces.inverter_sink import InProcessSink
-from multi_bms_gateway.safety.evaluator import SafetyState, evaluate
+from multi_bms_gateway.safety.evaluator import Decision, SafetyState, evaluate
 from multi_bms_gateway.safety.tx_policy import OutputGate
 
 A = ("sim-A", "sim-a", "synthetic-a-v1")
@@ -174,6 +174,7 @@ def test_other_mode_is_blocked_and_other_run_is_refused() -> None:
 
     _, proposal = bench.bms.propose()
     assert proposal is not None
+    assert isinstance(proposal.decision, Decision)
     old = proposal.decision.model_copy(update={"run_id": "old-run"})
     assert not bench.bms.gate.submit(replace(proposal, decision=old))
     assert bench.sink.received == []

@@ -1,5 +1,5 @@
 from pathlib import Path
-from typing import Literal, Self
+from typing import Annotated, Literal, Self
 
 import yaml
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
@@ -42,6 +42,16 @@ class VirtualBmsSettings(BaseModel):
     profile: Literal["synthetic-inverter-v1"]
 
 
+class AggregateSettings(BaseModel):
+    """Fixed synthetic membership. Capacities are fixture values, not ratings."""
+
+    model_config = _STRICT
+
+    members: list[str] = Field(min_length=2, max_length=8)
+    capacities: dict[str, Annotated[float, Field(gt=0, allow_inf_nan=False)]]
+    profile: Literal["synthetic-aggregate-v1"]
+
+
 class SimulationSettings(BaseModel):
     model_config = _STRICT
 
@@ -51,7 +61,9 @@ class SimulationSettings(BaseModel):
     destination: Literal["in-process"]
     freshness_s: FreshnessSettings
     devices: list[DeviceSettings] = Field(min_length=1, max_length=8)
-    virtual_bms: VirtualBmsSettings
+    # Exactly one of these feeds the synthetic inverter.
+    virtual_bms: VirtualBmsSettings | None = None
+    aggregate: AggregateSettings | None = None
 
     @model_validator(mode="after")
     def unique_identities(self) -> Self:
@@ -59,8 +71,19 @@ class SimulationSettings(BaseModel):
             raise ValueError("device_id values must be unique")
         if len({d.interface for d in self.devices}) != len(self.devices):
             raise ValueError("interface values must be unique")
-        if self.virtual_bms.source_device_id not in {d.device_id for d in self.devices}:
+        known = {d.device_id for d in self.devices}
+        if (self.virtual_bms is None) == (self.aggregate is None):
+            raise ValueError("configure exactly one of virtual_bms and aggregate")
+        if self.virtual_bms and self.virtual_bms.source_device_id not in known:
             raise ValueError("virtual_bms source is not a configured device")
+        if self.aggregate:
+            members = set(self.aggregate.members)
+            if len(members) != len(self.aggregate.members) or not members <= known:
+                raise ValueError(
+                    "aggregate members must be distinct configured devices"
+                )
+            if not set(self.aggregate.capacities) <= members:
+                raise ValueError("capacities may name only aggregate members")
         return self
 
     @classmethod

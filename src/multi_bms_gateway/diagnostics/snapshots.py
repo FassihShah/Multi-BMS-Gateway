@@ -2,6 +2,7 @@
 
 from dataclasses import dataclass
 
+from ..core.aggregation import Aggregate, AggregateDecision
 from ..core.clock import Clock
 from ..core.models import RegistrySnapshot
 from ..safety.evaluator import Decision
@@ -14,7 +15,9 @@ CURRENT_WITHIN_S = 1.0
 @dataclass(frozen=True)
 class Published:
     snapshot: RegistrySnapshot
-    decision: Decision
+    decision: Decision | AggregateDecision
+    aggregate: Aggregate | None
+    profile_id: str
     replied_this_cycle: bool
     last_submission: SubmitRecord | None
     replies_sent: int
