@@ -2,10 +2,10 @@
 
 Project: Smart Logics Multi-BMS Communication Gateway  
 Complexity: Advanced  
-Status: Approved  
-Version: 0.1  
+Status: In review  
+Version: 0.2  
 Owner: Smart Logics technical lead (engineering review)  
-Last updated: 2026-12-21  
+Last updated: 2026-12-22  
 Based on: [Approved PRD v0.1 and feature specifications](PRD.md), [architecture v0.1](architecture.md), [operations v0.1](operations.md) and [dashboard design v0.1](design.md).
 
 ## Authority and scope
@@ -33,6 +33,8 @@ Work one authorized ticket at a time. Identify its FR or NFR, acceptance criteri
 | The dashboard and event store have read-only access to control state. | Publish coherent, immutable snapshots. Keep API, disk writes and export outside the communication worker. An API outage changes the display to last-reported values and unknown current decision. A stalled reader, full queue or failed write cannot prolong authority. See AT-DIAG-001-01, AT-DIAG-001-02 and AT-REL-001-01. |
 
 For physical use, transport submission is the last software-controlled step. Previously submitted traffic can remain in driver or bus queues. Record measured delays and verify the device-specific failure policy before a physical claim. An uncertain submission must be reported as uncertain. Do not automatically retry it or invent a stop frame, fallback limit or safe silence.
+
+Apply the send check to **both** physical endpoints, including timer-driven requests, handshake replies and heartbeats. Record endpoint, role, profile and direction in the authorization check. Missing [message evidence](protocol-evidence-register.md) blocks active exchange. CI uses a spy at each would-be physical backend to verify an allowed supervised submission, expiry/revocation after encoding, and a separately authorized fault response. Test denials by counting actual backend submissions (AT-SAFE-002-03, AT-SAFE-002-04, AT-SAFE-003-02). Never attach real hardware to these tests.
 
 ## Data, access and errors
 

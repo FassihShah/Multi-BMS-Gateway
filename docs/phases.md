@@ -2,10 +2,10 @@
 
 Project: Smart Logics Multi-BMS Communication Gateway  
 Complexity: Advanced  
-Status: Approved  
-Version: 0.2  
+Status: In review  
+Version: 0.3  
 Owner: Smart Logics technical lead (delivery), project owner (handover)  
-Last updated: 2026-12-21  
+Last updated: 2026-12-22  
 Based on: [Approved V1 PRD and F01–F06](PRD.md), [architecture](architecture.md), [operations](operations.md), [design](design.md) and [engineering rules](rules.md). Companion: [Deployment cost model](costing/cost-model.md).
 
 ## Delivery objective and gates
@@ -14,12 +14,12 @@ The first demonstrable result is M0. A reviewer starts the gateway offline on a 
 
 | Window from authorized kickoff | Milestone and base effort | Exit evidence |
 | --- | --- | --- |
-| Week 1 | M0, 36 hours. Equipment and documentation intake, 12 hours in parallel. | Reproducible clean install, local API, two independent sources, permitted and rejected outputs, no physical opens. Publish evidence gaps for each device. |
-| Week 2 | Device state, replay, Pylontech and bounded event history, 58 hours. | Separate synthetic aggregate, authorized replay where available, protected event export, field coverage and outstanding blockers. |
-| Week 3 | Read-only UI, failure handling and S6 replay, 58 hours. | Dashboard shows stale or unavailable evidence, send and recovery tests reject invalid authority, reviewer records S6 replay coverage or blockers. |
+| Week 1 | M0, 42 hours. Equipment and documentation intake, 12 hours in parallel. | Reproducible clean install, local API, two independent sources, permitted and rejected outputs, no physical opens. Publish evidence gaps for each device. |
+| Week 2 | Device state, replay, Pylontech and bounded event history, 86 hours, including baseline R&D and battery adapter. | Separate synthetic aggregate, authorized replay where available, protected event export, field coverage and outstanding blockers. |
+| Week 3 | Read-only UI, failure handling and S6 replay, 76 hours, including inverter adapter. | Dashboard shows stale or unavailable evidence, send and recovery tests reject invalid authority, reviewer records S6 replay coverage or blockers. |
 | Week 4 | Pi qualification, conditional S6 test, independent S7 disposition and handover, 48 hours. | Restore report and timing data where available. Release manifest and exact-unit matrix record scope demonstrated, failed, unexecuted or blocked. |
 
-The schedule allocates **212 person-hours** across four weeks. Weeks 2 and 3 each need 58 hours across roles. Confirm overlapping contributor and reviewer availability at kickoff. Ticket hours are used for scheduling only. M0 uses the existing laptop. For later physical tests, inventory owned or loaned equipment in TASK-005 and price only missing approved items.
+The schedule allocates **264 person-hours** across four weeks (54 / 86 / 76 / 48), up 52 from 212. Added estimates: 6 hours for the second driver, 4 for aggregate safety cases, 6 for mock authorization cases, 12 each for baseline R&D and the two CAN adapter tickets. Week 1’s serial M0 path now needs 42 hours before review delays; it exceeds a single 40-hour calendar week unless independent fixture/API preparation overlaps. Week 2 needs more than two full-time equivalents. These are scheduling conflicts: confirm parallel capacity and authorized trace availability or record the missed milestone/blocked physical claim; retain the four-week cutoff. Confirm overlapping contributor and reviewer availability at kickoff. Ticket hours are used for scheduling only. M0 uses the existing laptop. For later physical tests, inventory owned or loaned equipment in TASK-005 and price only missing approved items.
 
 ## Dependencies that affect the date
 
@@ -35,21 +35,24 @@ Week numbers are target windows. **P0** protects the first demonstration, safety
 | Ticket | Week | Scope | Priority | Proposed owner | Depends on | Hours |
 | --- | --- | --- | --- | --- | --- | --- |
 | TASK-001 · Create the simulation-only package and CI | 1 | M0 | P0 | Platform engineer | None | 6 |
-| TASK-002 · Publish two independent battery snapshots | 1 | M0 | P0 | Core engineer | TASK-001 | 10 |
+| TASK-002 · Publish two independent battery snapshots | 1 | M0 | P0 | Core engineer | TASK-001 | 16 |
 | TASK-003 · Deliver a synthetic inverter reply through safety checks | 1 | M0 | P0 | Core engineer | TASK-002 | 12 |
 | TASK-004 · Demonstrate M0 through the normal entry point | 1 | M0 | P0 | API and verification engineer | TASK-003 | 8 |
 | TASK-005 · Identify exact equipment and evidence gaps | 1 | V1 | P0 | Protocol lead | None | 12 |
-| TASK-006 · Publish a distinct simulated aggregate | 2 | V1 | P1 | Core engineer | TASK-002 | 12 |
+| TASK-006 · Publish a distinct simulated aggregate | 2 | V1 | P1 | Core engineer | TASK-002 | 16 |
 | TASK-007 · Replay authorized traces into a test sink | 2 | V1 | P1 | Protocol engineer | TASK-002, TASK-005 | 12 |
-| TASK-008 · Decode verified Pylontech telemetry | 2 | Conditional | P1 | Protocol engineer | TASK-005, TASK-007 | 18 |
+| TASK-008 · Decode verified Pylontech telemetry | 2 | Conditional | P1 | Protocol engineer | TASK-005, TASK-007, TASK-018 | 18 |
 | TASK-009 · Record bounded events and expose protected export | 2 | V1 | P1 | API and verification engineer | TASK-004 | 16 |
 | TASK-010 · Show field quality and decision evidence on the dashboard | 3 | V1 | P1 | Frontend engineer | TASK-006, TASK-009 | 22 |
-| TASK-011 · Prove revocation, restart and overload behavior | 3 | V1 | P0 | Core engineer | TASK-003, TASK-009 | 18 |
+| TASK-011 · Prove revocation, restart and overload behavior | 3 | V1 | P0 | Core engineer | TASK-003, TASK-009 | 24 |
 | TASK-012 · Verify the S6 inverter profile in replay | 3 | Conditional | P1 | Protocol engineer | TASK-003, TASK-005, TASK-007 | 18 |
-| TASK-013 · Qualify the Pi and rehearse recovery | 4 | Conditional | P1 | Platform engineer | TASK-009, TASK-011 | 16 |
-| TASK-014 · Assess one physical S6 pairing under supervision | 4 | Conditional | P1 | Authorized bench operator | TASK-008, TASK-011, TASK-012, TASK-013 | 12 |
+| TASK-013 · Qualify the Pi and rehearse recovery | 4 | Conditional | P1 | Platform engineer | TASK-009, TASK-011, TASK-018, TASK-019 | 16 |
+| TASK-014 · Assess one physical S6 pairing under supervision | 4 | Conditional | P1 | Authorized bench operator | TASK-008, TASK-011, TASK-012, TASK-013, TASK-017 | 12 |
 | TASK-015 · Publish the independent S7 assessment | 4 | V1 | P1 | Protocol lead | TASK-005 | 6 |
 | TASK-016 · Release the demonstrated scope and evidence | 4 | V1 | P0 | Technical lead | TASK-004, TASK-006, TASK-009, TASK-010, TASK-011, TASK-015 | 14 |
+| TASK-017 · Obtain and verify supported-pair baseline | 2 | Conditional | P0 | Protocol lead with electrical reviewer | TASK-005 | 12 |
+| TASK-018 · Develop battery-side CAN adapter | 2 | V1 | P0 | Embedded engineer | TASK-001, TASK-005 | 12 |
+| TASK-019 · Develop inverter-side CAN adapter | 3 | V1 | P0 | Embedded engineer | TASK-003, TASK-018 | 12 |
 
 ## Ticket scope and definition of done
 
@@ -65,7 +68,7 @@ Expected work in Package entry point, settings, CI, installation notes.
 
 ### TASK-002 · Publish two independent battery snapshots
 
-Feed interleaved artificial frames from two configured devices into the typed registry. Track provenance, units, field age and ordered updates. Use a deterministic clock.
+Register independent A and B drivers per the evidence register. Verify equivalent normalized fields and add-driver isolation under AT-SIM-003-01/02. Feed interleaved artificial frames from two configured devices into the typed registry. Track provenance, units, field age and ordered updates. Use a deterministic clock.
 
 Expected work in Simulator, synthetic decoder, registry, field-quality tests.
 
@@ -73,7 +76,7 @@ Expected work in Simulator, synthetic decoder, registry, field-quality tests.
 
 ### TASK-003 · Deliver a synthetic inverter reply through safety checks
 
-Evaluate native flags, limits and faults. Encode synthetic state and submit only through the policy gate to an in-process peer. Keep live encoding outside this ticket.
+Select sim-A alone for M0; retain sim-B only in diagnostics. Exercise AT-INV-001-03. Evaluate native flags, limits and faults. Encode synthetic state and submit only through the policy gate to an in-process peer. Keep live encoding outside this ticket.
 
 Expected work in Safety evaluator, inverter profile interface, synthetic peer.
 
@@ -97,7 +100,7 @@ Expected work in Compatibility matrix, profile evidence register, provisional BO
 
 ### TASK-006 · Publish a distinct simulated aggregate
 
-Implement only defined synthetic composition with documented inputs. Keep per-device state intact and reject multi-device configuration on any physical path.
+Exercise the explicit Week 2 fixed-membership safety policy in F03 and AT-STATE-002-03. Implement only defined synthetic composition with documented inputs. Keep per-device state intact and reject multi-device configuration on any physical path.
 
 Expected work in Aggregation, settings, snapshot contracts.
 
@@ -113,7 +116,7 @@ Expected work in Replay reader, test sink, fixture manifest.
 
 ### TASK-008 · Decode verified Pylontech telemetry
 
-Implement only mapped fields for the exact unit. Add passive receive capability and qualified field comparisons. Approved replay may verify decoding before bench access. Handle invalid frames, disconnect and reconnect.
+Implement only mapped fields for the exact unit. Consume the passive capability delivered by TASK-018 and qualified field comparisons. Approved replay may verify decoding before bench access. Handle invalid frames, disconnect and reconnect.
 
 Expected work in Battery driver, passive transport interface, protocol map, reference fixtures.
 
@@ -137,7 +140,7 @@ Expected work in Dashboard, API-contract fixtures, UI walkthroughs.
 
 ### TASK-011 · Prove revocation, restart and overload behavior
 
-Exercise all four mode policies using doubles. Implement run-scoped local authorization handling for bench use in isolation. Inject expiry after encoding, full queues, logging failure, restart and an old grant. Do not enable bench operation.
+Cover positive supervised sends, grant expiry/revocation and separately approved fault responses using spy backends as specified in F04. Exercise all four mode policies using doubles. Implement run-scoped local authorization handling for bench use in isolation. Inject expiry after encoding, full queues, logging failure, restart and an old grant. Do not enable bench operation.
 
 Expected work in Output gate, local session policy, bounded queues, integration tests.
 
@@ -161,7 +164,7 @@ Expected work in Deployment package, timing harness, restore report.
 
 ### TASK-014 · Assess one physical S6 pairing under supervision
 
-Under qualified electrical review only, execute the separately approved exact-unit procedure after verified timing, isolation, fault policy and named session authorization. Schedule the optional endurance test separately if approved. Technical lead and electrical reviewer review the resulting evidence.
+Physical validation stays blocked until TASK-017 supplies a reviewed baseline for the exact pairing. Under qualified electrical review only, execute the separately approved exact-unit procedure after verified timing, isolation, fault policy and named session authorization. Schedule the optional endurance test separately if approved. Technical lead and electrical reviewer review the resulting evidence.
 
 Expected work in Bench approval record, dated comparison and compatibility matrix.
 
@@ -177,11 +180,23 @@ Expected work in S7 evidence record, compatibility matrix.
 
 ### TASK-016 · Release the demonstrated scope and evidence
 
-Gather test results, package/config, BOM, approved mappings, diagnostic export, installation/troubleshooting notes, licenses, limitations and future work. Review actual results or blockers for 7, 8, 12, 13 and 14.
+Gather test results, package/config, BOM, approved mappings, diagnostic export, installation/troubleshooting notes, licenses, limitations and future work. Review actual results or blockers for 7, 8, 12, 13, 14, 17, 18 and 19.
 
 Expected work in Release manifest, compatibility matrix, handover and acceptance record.
 
 **Done when:** Reproduce the simulation from the release materials. Project owner can trace all six stakeholder acceptance anchors to results or explicit blockers and accept the demonstrated scope. Record AT-AUD-001-01, AT-OPS-001-01 at the evidence level reached.
+
+### TASK-017 · Authorized baseline capture and verification
+
+Obtain authorized traces of a working manufacturer-supported Pylontech/Solis pairing. Prefer existing approved evidence. Any new observation needs a separately approved procedure and qualified personnel. Record startup, normal exchange, operating limits, faults and communication loss/recovery with exact-unit metadata, attribution, rights and reviewer disposition in the [register](protocol-evidence-register.md). Done when AT-INV-002-03 passes for the target pairing. Missing coverage blocks TASK-014; R&D alone cannot close this gate.
+
+### TASK-018 · Battery-side physical CAN adapter
+
+Implement configurable battery interface binding, RX-only monitoring, a separate default-disabled supervised TX capability, link health, bus-off invalidation and reconnect. Exercise profile-directed request, handshake and heartbeat proposals with a fake backend; actual manufacturer behavior remains unsupported until verified. Done when AT-BAT-002-02 and AT-BAT-003-01 demonstrate correct binding, capability separation and recovery without a device.
+
+### TASK-019 · Inverter-side physical CAN adapter
+
+Implement independent inverter binding, inbound requests, bounded send through the shared gate and reporting for bus-off, uncertain submission and recovery. Reject aliased battery/inverter endpoints before opening. Done when AT-INV-001-04 passes on mock CAN with wrong-binding and stale/recovery cases, without hardware access.
 
 ## Acceptance-test ownership
 
@@ -216,6 +231,17 @@ Every row links one approved requirement to its acceptance criterion and test. T
 | FR-STATE-002 | AC-STATE-002-01 | AT-STATE-002-01 | TASK-006 | — |
 | FR-STATE-002 | AC-STATE-002-02 | AT-STATE-002-02 | TASK-006 | — |
 | NFR-UX-001 | AC-UX-001-01 | AT-UX-001-01 | TASK-010 | — |
+| FR-SIM-003 | AC-SIM-003-01 | AT-SIM-003-01 | TASK-002 | — |
+| FR-SIM-003 | AC-SIM-003-02 | AT-SIM-003-02 | TASK-002 | — |
+| FR-INV-001 | AC-INV-001-03 | AT-INV-001-03 | TASK-003 | — |
+| FR-STATE-002 | AC-STATE-002-03 | AT-STATE-002-03 | TASK-006 | — |
+| FR-SAFE-002 | AC-SAFE-002-03 | AT-SAFE-002-03 | TASK-011 | — |
+| FR-SAFE-002 | AC-SAFE-002-04 | AT-SAFE-002-04 | TASK-011 | — |
+| FR-SAFE-003 | AC-SAFE-003-02 | AT-SAFE-003-02 | TASK-011 | — |
+| FR-BAT-002 | AC-BAT-002-02 | AT-BAT-002-02 | TASK-018 | — |
+| FR-BAT-003 | AC-BAT-003-01 | AT-BAT-003-01 | TASK-018 | — |
+| FR-INV-002 | AC-INV-002-03 | AT-INV-002-03 | TASK-017 | — |
+| FR-INV-001 | AC-INV-001-04 | AT-INV-001-04 | TASK-019 | — |
 
 ## Review, release and fallback
 
