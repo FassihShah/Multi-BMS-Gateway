@@ -1,0 +1,4 @@
+mode: simulation
+source: synthetic
+profile: synthetic-demo
+destination: in-process

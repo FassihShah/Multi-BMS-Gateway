@@ -10,7 +10,7 @@ Based on: [Approved V1 PRD and F01–F06](PRD.md), [architecture](architecture.m
 
 ## Delivery objective and gates
 
-The first demonstrable result is M0. A reviewer starts the gateway offline on a laptop, sees two distinct synthetic batteries, observes a permitted synthetic reply, then sees charging withheld when a permission expires while voltage stays fresh. The four-week outcome adds diagnostic views, evidence-backed profiles and the handover. Each hardware claim has its own prerequisites. All tickets are planned and all acceptance results are unexecuted.
+The first demonstrable result is M0. A reviewer starts the gateway offline on a laptop, sees two distinct synthetic batteries, observes a permitted synthetic reply, then sees charging withheld when a permission expires while voltage stays fresh. The four-week outcome adds diagnostic views, evidence-backed profiles and the handover. Each hardware claim has its own prerequisites. See [execution memory](memory.md) for ticket status and observed results.
 
 | Window from authorized kickoff | Milestone and base effort | Exit evidence |
 | --- | --- | --- |
@@ -59,6 +59,8 @@ Week numbers are target windows. **P0** protects the first demonstration, safety
 Expected modules and records are implementation targets. Each ticket has the scope described here, the dependencies and owner above, and the explicit requirement/criterion/test links in the matrix below. All tickets exclude uncited capabilities and preserve the approved physical gates.
 
 ### TASK-001 · Create the simulation-only package and CI
+
+Status: In review. Local startup and acceptance checks passed on Windows. Hosted CI is pending.
 
 Add the install manifest, mode validation, a fake clock interface and a clean-install CI job. Physical adapters are absent from the M0 runtime.
 
