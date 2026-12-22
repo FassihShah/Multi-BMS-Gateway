@@ -1,5 +1,6 @@
 import argparse
 import json
+import os
 from collections.abc import Sequence
 from dataclasses import asdict
 from pathlib import Path
@@ -11,17 +12,20 @@ import yaml
 from pydantic import ValidationError
 
 from .api.app import create_app
+from .api.events import Events, ExportPolicy
 from .core.clock import Clock, ManualClock, SystemClock
 from .core.models import FieldGroup, SourceMode
 from .core.registry import DeviceBinding, Registry
 from .core.virtual_bms import AggregateBms, VirtualBms
+from .diagnostics.event_store import EventStore, EventWriter
+from .diagnostics.recorder import EventRecorder
 from .diagnostics.snapshots import Publisher
 from .drivers import BATTERY_DRIVERS
 from .drivers.inverter_synthetic import SyntheticInverterProfile
 from .drivers.inverter_synthetic_aggregate import SyntheticAggregateProfile
 from .interfaces.inverter_sink import InProcessSink
 from .interfaces.simulated import SimulationTransport
-from .settings import SimulationSettings
+from .settings import EventSettings, SimulationSettings
 from .simulator.live import LiveSimulation
 from .simulator.scenario import run_scenario
 
@@ -100,6 +104,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         )
     if args.serve:
         publisher = Publisher(clock)
+        events = _events(settings.events, run_id, clock)
         simulation = LiveSimulation(
             [(d.interface, d.profile) for d in settings.devices],
             clock,
@@ -110,8 +115,9 @@ def main(argv: Sequence[str] | None = None) -> int:
             sink,
             publisher,
             args.permissions_for,
+            EventRecorder(events.writer, run_id, clock),
         )
-        _serve(simulation, publisher, args.port)
+        _serve(simulation, publisher, events, args.port)
         return 0
 
     assert isinstance(clock, ManualClock)
@@ -153,15 +159,43 @@ def main(argv: Sequence[str] | None = None) -> int:
     return 0
 
 
-def _serve(simulation: LiveSimulation, publisher: Publisher, port: int) -> None:
+def _events(settings: EventSettings, run_id: str, clock: Clock) -> Events:
+    store = EventStore(
+        Path(settings.database), settings.max_rows, settings.max_age_s, clock.utc
+    )
+    writer = EventWriter(store)
+    return Events(
+        store=store,
+        writer=writer,
+        export=ExportPolicy(
+            # Read from the environment so it never sits in a config file.
+            credential=os.environ.get("GATEWAY_EXPORT_CREDENTIAL") or None,
+            max_rows=settings.export_max_rows,
+            max_bytes=settings.export_max_bytes,
+            max_range_s=settings.export_max_range_s,
+            requests_per_minute=settings.export_requests_per_minute,
+        ),
+        # A separate numbering space from the communication worker's events.
+        audit=EventRecorder(writer, f"{run_id}-api", clock),
+        clock=clock,
+    )
+
+
+def _serve(
+    simulation: LiveSimulation, publisher: Publisher, events: Events, port: int
+) -> None:
     stop = Event()
     simulation.tick()  # publish once before the first request can arrive
-    worker = Thread(target=simulation.run, args=(stop,), name="communication")
-    worker.start()
+    threads = [
+        Thread(target=simulation.run, args=(stop,), name="communication"),
+        Thread(target=events.writer.run, args=(stop,), name="event-writer"),
+    ]
+    for thread in threads:
+        thread.start()
     try:
         # Loopback only. LAN access would need its own review.
         uvicorn.run(
-            create_app(publisher),
+            create_app(publisher, events),
             host="127.0.0.1",
             port=port,
             workers=1,
@@ -170,7 +204,8 @@ def _serve(simulation: LiveSimulation, publisher: Publisher, port: int) -> None:
         )
     finally:
         stop.set()
-        worker.join(timeout=5)
+        for thread in threads:
+            thread.join(timeout=5)
 
 
 if __name__ == "__main__":
