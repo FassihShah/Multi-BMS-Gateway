@@ -60,7 +60,7 @@ Expected modules and records are implementation targets. Each ticket has the sco
 
 ### TASK-001 · Create the simulation-only package and CI
 
-Status: In review. Local startup and acceptance checks passed on Windows. Hosted CI is pending.
+Status: In review. Local startup and acceptance checks passed on Windows, and hosted CI passed for `b016ad9`.
 
 Add the install manifest, mode validation, a fake clock interface and a clean-install CI job. Physical adapters are absent from the M0 runtime.
 
@@ -69,6 +69,8 @@ Expected work in Package entry point, settings, CI, installation notes.
 **Done when:** A fresh environment starts the synthetic profile. An explicitly physical destination fails before an adapter opens. Record AT-SIM-001-02 at the evidence level reached.
 
 ### TASK-002 · Publish two independent battery snapshots
+
+Status: In review. Local acceptance checks passed on Windows. Hosted CI and peer review are pending.
 
 Register independent A and B drivers per the evidence register. Verify equivalent normalized fields and add-driver isolation under AT-SIM-003-01/02. Feed interleaved artificial frames from two configured devices into the typed registry. Track provenance, units, field age and ordered updates. Use a deterministic clock.
 

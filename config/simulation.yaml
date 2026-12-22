@@ -2,3 +2,14 @@ mode: simulation
 source: synthetic
 profile: synthetic-demo
 destination: in-process
+# Test-only freshness windows for synthetic data.
+freshness_s:
+  measurement: 2.0
+  permission: 2.0
+devices:
+  - device_id: sim-A
+    interface: sim-a
+    profile: synthetic-a-v1
+  - device_id: sim-B
+    interface: sim-b
+    profile: synthetic-b-v1

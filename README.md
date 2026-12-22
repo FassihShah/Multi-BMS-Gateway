@@ -1,6 +1,6 @@
 # Smart Logics Multi-BMS Gateway
 
-TASK-001 provides a one-shot startup check for the laptop simulation. It validates the configuration, exchanges one startup event in memory, prints its mode and destination as JSON, and exits. Battery telemetry and the virtual inverter are later M0 tickets.
+The laptop simulation runs two synthetic batteries (sim-A and sim-B) with different artificial frame layouts into one normalized registry. It validates the configuration, plays a three-second scripted scenario on a manual clock, prints two JSON lines and exits: a startup event, then a snapshot of both devices. In the snapshot, voltage and SoC are still valid while permissions, limits and fault evidence are stale. The safety evaluator, virtual inverter and API are later M0 tickets.
 
 ## Run locally
 
@@ -13,7 +13,7 @@ python -m pip check
 python -m multi_bms_gateway.main --config config/simulation.yaml
 ```
 
-Once installed, the startup check runs offline. The sample configuration selects an in-process destination. Unsupported values or extra configuration keys exit with status 2 before transport creation.
+Once installed, the startup check runs offline. The sample configuration selects an in-process destination and test-only freshness windows that are not hardware limits. Unsupported values or extra configuration keys exit with status 2 before transport creation.
 
 ## Verify changes
 

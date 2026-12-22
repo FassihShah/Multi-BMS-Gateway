@@ -1,15 +1,31 @@
 # Smart Logics gateway execution memory
 
-Checkpoint: 2026-12-22. Week 1, M0. TASK-001 is implemented locally and in review on `codex/task-001-simulation-scaffold`. The branch starts at `3095201`. Kickoff changes are uncommitted.
+Checkpoint: 2026-12-22. Week 1, M0. TASK-001 is committed as `b016ad9` and in review; [hosted CI](https://github.com/FassihShah/Multi-BMS-Gateway/actions) passed for it. TASK-002 is implemented on `codex/task-002-battery-snapshots`, branched from that commit.
 
-The package in `src/multi_bms_gateway/` validates the simulation configuration before constructing its only transport, a bounded in-process channel with an injectable clock. The CLI emits one startup event and exits. The [README](../README.md) contains the installation and run commands. Package metadata, development lock, sample YAML, startup tests, Git ignores, repository instructions and a GitHub Actions workflow were added.
+## TASK-002
+
+Two driver modules (`synthetic-a-v1`, `synthetic-b-v1`) decode the frames in the [evidence register](protocol-evidence-register.md) into one typed registry with per-field quality and age. The CLI plays a scripted scenario and prints both snapshots. Commands are in the [README](../README.md).
+
+Choices made during implementation, for review:
+
+- Every synthetic frame carries a transport sequence number. A duplicate or older one is rejected.
+- A malformed known message marks all fields it owns invalid and keeps the last good value and time. An unknown B fault code invalidates fault evidence only.
+- A reported fault keeps device health `faulted` even after it goes stale.
+- A SoC above 100% is rejected as out of range.
+- A silent battery is shown by field expiry. A `disconnected` health state waits for link health in a later ticket.
+- Freshness windows of 2 s in the sample configuration are test values only.
 
 ## Local verification
 
-On Windows with Python 3.12.16 in a fresh project virtual environment, the editable package built and installed. The pinned dependencies matched the environment and `python -m pip check` passed.
+Windows, Python 3.12.16, project virtual environment. `pip check`, Ruff lint and format, strict mypy and `python -m pytest -q` (36 tests) passed, and the normal entry point printed both devices.
 
-- `python -m multi_bms_gateway.main --config config/simulation.yaml` emitted a synthetic in-process startup event.
-- `python -m pytest -q --basetemp=.venv/task001-test-tmp` passed all eight tests, including six rejected configurations with zero calls to the transport factory (AT-SIM-001-02).
-- `python -m ruff check src tests`, `python -m ruff format --check src tests` and `python -m mypy src tests` passed.
+| Test | Result | Limit of the evidence |
+| --- | --- | --- |
+| AT-SIM-001-01 | Passed | Compares device states. Decisions arrive with TASK-003. |
+| AT-SIM-001-02 | Passed | Includes physical-looking interfaces and unregistered profiles. |
+| AT-SIM-003-01 | Passed | Synthetic layouts only. |
+| AT-SIM-003-02 | Passed, review pending | Adding B left `core/`, `interfaces/`, settings and the entry point byte-identical, and sim-A output was unchanged. It also edited the driver registration, scenario and sample YAML. Safety, aggregation and virtual BMS do not exist yet. The hashes were a one-time local check. |
+| AT-STATE-001-01 | Passed | Fake clock. |
+| AT-STATE-001-02 | Passed | Zero current uses a test-only driver, since neither wire layout carries current. |
 
-Hosted Linux CI and peer review remain pending. No physical tests or deployment took place. TASK-002 is the next development ticket after scaffold review: register the two independent synthetic battery drivers and verify normalized snapshots. See [delivery dependencies](phases.md) and the [wire fixtures](protocol-evidence-register.md).
+Hosted CI and peer review for TASK-002 are pending. No physical tests or deployment took place. TASK-003 is next. See [delivery dependencies](phases.md).
