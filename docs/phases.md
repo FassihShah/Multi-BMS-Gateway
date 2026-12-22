@@ -120,7 +120,7 @@ Expected work in Aggregation, settings, snapshot contracts.
 
 ### TASK-007 · Replay authorized traces into a test sink
 
-Status: In review for artificial traces. The real-trace case is blocked: no permitted recording and no verified real profile exist. Hosted CI and peer review are pending.
+Status: In review for artificial traces, merged into `main`. Local checks and hosted CI passed. The real-trace case is blocked: no permitted recording and no verified real profile exist. Peer review is pending.
 
 Add a replay clock, validation of fixture rights, identity and profile, and explicit replay provenance. The reader and rejection paths can be built on artificial traces pending an authorized recording.
 
@@ -147,6 +147,8 @@ Expected work in SQLite writer, event routes, snapshot API, access tests.
 **Done when:** Reader and exporter capabilities are distinct. Logs and exports exclude seeded secrets. Exhausted storage reports degradation. Include sanitizer, bounds and denial evidence. Record AT-DIAG-001-02, AT-DIAG-002-01, AT-SEC-001-01 at the evidence level reached.
 
 ### TASK-010 · Show field quality and decision evidence on the dashboard
+
+Status: In review. Automated checks and a browser walkthrough passed on Windows. Screen reader, zoom, contrast, hosted CI and peer review are pending.
 
 Build Overview, Batteries, Inverter and Events using the approved design. Include the export flow, keyboard navigation and last-reported state after lost API contact. Use a synthetic inverter until real profile evidence exists.
 

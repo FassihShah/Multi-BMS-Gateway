@@ -1,6 +1,23 @@
 # Smart Logics gateway execution memory
 
-Checkpoint: 2026-12-22. Week 2. TASK-001 to TASK-004, TASK-006, TASK-009 and the TASK-005 records are merged into `main`; TASK-005 stays open for equipment details. TASK-007 is implemented for artificial traces on `task/007-capture-replay`. Peer review and the offline reproduction on a fresh laptop are still open.
+Checkpoint: 2026-12-22. Week 3. TASK-001 to TASK-004, TASK-006, TASK-007 (artificial traces), TASK-009 and the TASK-005 records are merged into `main`; TASK-005 stays open for equipment details. TASK-010 is implemented on `task/010-dashboard`. Peer review and the offline reproduction on a fresh laptop are still open.
+
+## TASK-010
+
+A [static dashboard](../src/multi_bms_gateway/api/static) is served by the local API. It uses plain HTML, CSS and JavaScript with no build step or new dependency.
+
+Choices made during implementation, for review:
+
+- Added `GET /api/v1/overview` so that one poll reads one snapshot and the parts cannot disagree. The page polls once a second.
+- Event filtering by battery happens within each page, in the browser.
+- The server does not report export limits or a retry time, so the page explains each refusal instead.
+
+| Test | Result | Limit of the evidence |
+| --- | --- | --- |
+| AT-DIAG-001-01 | Passed in a browser walkthrough | Simulation only. Expired permission, stopped server and aggregate view checked by hand; no automated browser test. |
+| AT-UX-001-01 | Partly run | No horizontal scroll at 320 px, focus moves to the heading on navigation and stays on a link across polls. Screen reader, 200% zoom, measured contrast, reduced motion, 768 px and a full keyboard-only pass were not run. |
+| Export denial | Passed | Empty, wrong, allowed and over-range requests; the credential field is cleared. Over-row, rate-limit and storage-failure messages were not seen in the browser. |
+| No control | Passed | Write methods are rejected. |
 
 ## TASK-007
 

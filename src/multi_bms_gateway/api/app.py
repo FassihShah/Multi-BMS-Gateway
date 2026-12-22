@@ -12,6 +12,7 @@ from fastapi.responses import JSONResponse
 from ..core.models import DeviceSnapshot
 from ..diagnostics.snapshots import Published, Publisher
 from ..safety.evaluator import Decision
+from .dashboard import dashboard_router
 from .errors import ApiError
 from .events import Events, event_router
 
@@ -46,6 +47,7 @@ def create_app(publisher: Publisher, events: Events | None = None) -> FastAPI:
             {"code": "invalid_parameter", "request_id": uuid4().hex}, status_code=422
         )
 
+    app.include_router(dashboard_router())
     if events is not None:
         app.include_router(event_router(events))
 
@@ -74,16 +76,38 @@ def create_app(publisher: Publisher, events: Events | None = None) -> FastAPI:
                 "process": "ok",
                 "worker": "failed" if publisher.worker_failed else "running",
                 "snapshot_age_s": publisher.age_s(published) if published else None,
-                "event_history": None
-                if events is None
-                else {
-                    "degraded": events.writer.degraded,
-                    "write_errors": events.writer.write_errors,
-                    "dropped": events.writer.dropped,
-                },
+                "event_history": _history(),
             },
             status_code=200 if ok else 503,
         )
+
+    @app.get("/api/v1/overview")
+    def overview() -> _Json:
+        """Everything the dashboard shows, from one snapshot so parts agree."""
+        published = latest()
+        return (
+            _inverter(published)
+            | envelope(published)
+            | {
+                "mode": published.decision.source_mode,
+                "physical_transmission": "unavailable",
+                "worker": "failed" if publisher.worker_failed else "running",
+                "event_history": _history(),
+                "devices": [_device(d) for d in published.snapshot.devices],
+                "aggregate": None
+                if published.aggregate is None
+                else published.aggregate.model_dump(mode="json"),
+            }
+        )
+
+    def _history() -> _Json | None:
+        if events is None:
+            return None
+        return {
+            "degraded": events.writer.degraded,
+            "write_errors": events.writer.write_errors,
+            "dropped": events.writer.dropped,
+        }
 
     @app.get("/api/v1/gateway")
     def gateway() -> _Json:
@@ -137,27 +161,32 @@ def create_app(publisher: Publisher, events: Events | None = None) -> FastAPI:
     @app.get("/api/v1/inverter")
     def inverter() -> _Json:
         published = latest()
-        submission = published.last_submission
-        return envelope(published) | {
-            "profile_id": published.profile_id,
-            "peer": "synthetic, in-process",
-            "decision": published.decision.model_dump(mode="json"),
-            "last_submission": None
-            if submission is None
-            else {
-                "submitted": submission.submitted,
-                "reason": submission.reason,
-                "device_revision": submission.device_revision,
-            },
-            # last_submission is history; this says whether a reply went out just now.
-            "replied_this_cycle": published.replied_this_cycle,
-            "replies_sent": published.replies_sent,
-            "last_reply_received_by_peer": None
-            if published.last_reply is None
-            else dict(published.last_reply),
-        }
+        return envelope(published) | _inverter(published)
 
     return app
+
+
+def _inverter(published: Published) -> _Json:
+    submission = published.last_submission
+    return {
+        "profile_id": published.profile_id,
+        "peer": "synthetic, in-process",
+        "destination": "in-process",
+        "decision": published.decision.model_dump(mode="json"),
+        "last_submission": None
+        if submission is None
+        else {
+            "submitted": submission.submitted,
+            "reason": submission.reason,
+            "device_revision": submission.device_revision,
+        },
+        # last_submission is history; this says whether a reply went out just now.
+        "replied_this_cycle": published.replied_this_cycle,
+        "replies_sent": published.replies_sent,
+        "last_reply_received_by_peer": None
+        if published.last_reply is None
+        else dict(published.last_reply),
+    }
 
 
 def _device(device: DeviceSnapshot) -> _Json:
