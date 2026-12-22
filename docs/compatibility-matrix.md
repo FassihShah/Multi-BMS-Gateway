@@ -44,7 +44,7 @@ One row per exact battery, inverter, firmware, region and mode. Statuses: unveri
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | Synthetic A v1 and B v1 | Synthetic inverter v1 | Simulation | Simulation-only | Voltage, SoC, permissions, current limits, faults | 2026-12-22 | Pending | Says nothing about real equipment |
 | Pylontech (exact unit unknown) | Solis S6 (exact unit unknown) | Any physical mode | Unverified | None | — | — | Unit identity, documentation, baseline trace, electrical approval |
-| Pylontech (exact unit unknown) | Solis S7 (exact unit unknown) | Any physical mode | Unverified | None | — | — | As above, with S7's own evidence |
+| Pylontech (exact unit unknown) | Solis S7 (exact unit unknown) | Any physical mode | Unverified | None | 2026-12-22 | Pending | Not in any model list of the Solis battery list read; no manual reviewed. [Assessment](s7-assessment.md) |
 
 ## Candidate sources, not yet reviewed
 
@@ -54,6 +54,10 @@ These links came with the project brief. Nobody has reviewed them as evidence, a
 - [Solis battery communication ports guide](https://solis-service.solisinverters.com/en/support/solutions/articles/44002484785-communication-ports-for-battery-connection)
 - [Solis battery compatibility list guidance](https://solis-service.solisinverters.com/en/support/solutions/articles/44002547213-solis-battery-compatibility-list)
 - [Pylontech](https://en.pylontech.com.cn/)
+
+## A lead for S6, not yet reviewed
+
+The [Solis battery matching list](https://www.solisinverters.com/uploads/file/Solis-Battery-Matching-GLOBAL-Pamphlet.pdf) GLOBAL-V3.9, read on 2026-12-22 for the [S7 assessment](s7-assessment.md), names S6-EH1P(3-10)K-L-PLUS among its low-voltage models and lists "US5000 (CEI 0-21)" with battery option `PYLON_LV` in that section. CEI 0-21 is an Italian grid standard, so the entry may not cover other variants or markets. It does not change any status above.
 
 ## What to collect first
 

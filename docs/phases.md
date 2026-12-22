@@ -158,7 +158,7 @@ Expected work in Dashboard, API-contract fixtures, UI walkthroughs.
 
 ### TASK-011 · Prove revocation, restart and overload behavior
 
-Status: In review. Mock-harness and integration tests passed on Windows. No bench operation is enabled. Hosted CI and peer review are pending.
+Status: In review, merged into `main`. Mock-harness tests and hosted CI passed. No bench operation is enabled. Peer review is pending.
 
 Cover positive supervised sends, grant expiry/revocation and separately approved fault responses using spy backends as specified in F04. Exercise all four mode policies using doubles. Implement run-scoped local authorization handling for bench use in isolation. Inject expiry after encoding, full queues, logging failure, restart and an old grant. Do not enable bench operation.
 
@@ -191,6 +191,8 @@ Expected work in Bench approval record, dated comparison and compatibility matri
 **Done when:** Operator and reviewer record actual conditions, behavior and deviations against the approved baseline. Missing approval leaves the physical criterion blocked. Record AT-INV-002-01, AT-BAT-001-01 at the evidence level reached.
 
 ### TASK-015 · Publish the independent S7 assessment
+
+Status: In review. The [assessment](s7-assessment.md) records S7 as unverified. S7 manuals and a human review are still needed.
 
 Compare the exact S7 evidence with its own documented requirements. Record supported coverage, gaps or an unverified status. An S6 result never upgrades this row.
 

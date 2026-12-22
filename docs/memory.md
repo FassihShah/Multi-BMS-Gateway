@@ -1,6 +1,10 @@
 # Smart Logics gateway execution memory
 
-Checkpoint: 2026-12-22. Week 3. TASK-001 to TASK-004, TASK-006, TASK-007 (artificial traces), TASK-009, TASK-010 and the TASK-005 records are merged into `main`; TASK-005 stays open for equipment details. TASK-011 is implemented on `task/011-revocation-restart`. Peer review and the offline reproduction on a fresh laptop are still open.
+Checkpoint: 2026-12-22. Week 4 work started. TASK-001 to TASK-004, TASK-006, TASK-007 (artificial traces), TASK-009 to TASK-011 and the TASK-005 records are merged into `main`; TASK-005 stays open for equipment details. TASK-015 is written on `task/015-s7-assessment`. Peer review and the offline reproduction on a fresh laptop are still open.
+
+## TASK-015
+
+The [S7 assessment](s7-assessment.md) records S7 as unverified. The global Solis battery list read (V3.9) has no S7 model in any model list. S7 manuals and datasheets were not readable as text and remain unreviewed. AT-INV-002-02 is partly run.
 
 ## TASK-011
 
