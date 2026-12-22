@@ -119,6 +119,21 @@ class Registry:
             if decoded.values:
                 device.received_at = frame.received_at
 
+    def link_lost(self, interface: str) -> None:
+        """Distrust all of a source's evidence until newer frames replace it.
+
+        Last good values stay visible for diagnosis. Fields never received stay
+        missing.
+        """
+        with self._lock:
+            device = self._by_interface.get(interface)
+            if device is None or not device.fields:
+                return
+            for state in device.fields.values():
+                state.invalid = True
+            self._revision += 1
+            device.revision += 1
+
     def _reject(self, frame: Frame, reason: str) -> None:
         self._rejections.append(
             Rejection(
