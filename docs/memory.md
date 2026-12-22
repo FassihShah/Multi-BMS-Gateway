@@ -1,6 +1,27 @@
 # Smart Logics gateway execution memory
 
-Checkpoint: 2026-12-22. Week 4 work started. TASK-001 to TASK-004, TASK-006, TASK-007 (artificial traces), TASK-009 to TASK-011 and the TASK-005 records are merged into `main`; TASK-005 stays open for equipment details. TASK-015 is written on `task/015-s7-assessment`. Peer review and the offline reproduction on a fresh laptop are still open.
+Checkpoint: 2026-12-22. TASK-001 to TASK-004, TASK-006, TASK-007 (artificial traces), TASK-009 to TASK-011, TASK-015 and the TASK-005 records are merged into `main`; TASK-005 stays open for equipment details. TASK-018 is written on `task/018-battery-can-adapter`. Peer review and the offline reproduction on a fresh laptop are still open.
+
+## TASK-018
+
+A [battery CAN adapter](../src/multi_bms_gateway/interfaces/battery_can.py) works against a [backend protocol](../src/multi_bms_gateway/interfaces/can.py), and a [separate gate](../src/multi_bms_gateway/safety/battery_tx.py) is the only path to a battery-side send. The application imports neither. Only the [fake backend tests](../tests/test_battery_can.py) use them.
+
+No hardware backend or CAN library was added. A SocketCAN backend belongs with the hardware-capable build in TASK-013.
+
+Choices made during implementation, for review:
+
+- Monitoring is the default. It asks the backend for listen-only reception and opens no sender.
+- A sender is opened only in supervised mode with a verified contract. Sending also needs a battery-side grant; inverter authority does not count.
+- A channel must resolve to its configured adapter, and supervised mode must name a different inverter adapter. Both are checked before opening.
+- Bus-off, overrun, a read error or a backlog over the limit closes the port, discards unread frames and marks the battery's fields invalid until new frames arrive.
+- A missed reply or an uncertain send latches the battery gate. Nothing is retried. Recovery needs an explicit call and a new grant.
+- Late or unrequested replies are discarded. Extended and remote frames are rejected.
+- Batch, backlog and retry limits are placeholders, not measured or profile values.
+
+| Test | Result | Limit of the evidence |
+| --- | --- | --- |
+| AT-BAT-002-02 | Passed with a fake backend | Says nothing about a real adapter's identification, listen-only behaviour or error states. |
+| AT-BAT-003-01 | Passed with a fake backend | The exchange contract is a fixture. No battery message is verified. |
 
 ## TASK-015
 
