@@ -1,6 +1,27 @@
 # Smart Logics gateway execution memory
 
-Checkpoint: 2026-12-22. Week 1, M0. TASK-001 is committed as `709ba07` and in review; [hosted CI](https://github.com/FassihShah/Multi-BMS-Gateway/actions) passed for it. TASK-002 is implemented on `task/002-battery-snapshots`, branched from that commit.
+Checkpoint: 2026-12-22. Week 1, M0. TASK-001 and TASK-002 are merged into `main`; peer review is still to be recorded. TASK-003 is implemented on `task/003-synthetic-inverter-reply`.
+
+## TASK-003
+
+The [evaluator](../src/multi_bms_gateway/safety/evaluator.py) judges sim-A only. The [output gate](../src/multi_bms_gateway/safety/tx_policy.py) is the only caller of the in-process sink and re-evaluates current state at submission.
+
+Choices made during implementation, for review:
+
+- Voltage and SoC are critical for both directions in the synthetic profile.
+- A native fault, or unavailable fault evidence, withholds both directions.
+- A battery's explicit denial is valid evidence and is reported to the peer. When neither direction has valid evidence, nothing is sent.
+- Any change to sim-A's state between encoding and submission discards the proposal. Updates from sim-B do not.
+- Authorization grants are absent from M0. They belong to TASK-011.
+
+| Test | Result | Limit of the evidence |
+| --- | --- | --- |
+| AT-SAFE-001-01 | Passed | Synthetic decision table. |
+| AT-SAFE-002-02 | Passed | Fake clock, single thread. Uncertain submission is not modelled. |
+| AT-INV-001-01 | Passed | Synthetic peer only. No vendor compatibility. |
+| AT-INV-001-03 | Passed | |
+
+Ruff, strict mypy and 53 tests passed locally. Hosted CI and peer review are pending. TASK-004 is next.
 
 ## TASK-002
 
@@ -28,4 +49,4 @@ Windows, Python 3.12.16, project virtual environment. `pip check`, Ruff lint and
 | AT-STATE-001-01 | Passed | Fake clock. |
 | AT-STATE-001-02 | Passed | Zero current uses a test-only driver, since neither wire layout carries current. |
 
-Hosted CI and peer review for TASK-002 are pending. No physical tests or deployment took place. TASK-003 is next. See [delivery dependencies](phases.md).
+No physical tests or deployment took place. See [delivery dependencies](phases.md).

@@ -1,0 +1,70 @@
+"""The only path to an inverter sink. Authority is rechecked at submission."""
+
+from collections import deque
+from collections.abc import Callable
+from dataclasses import dataclass
+
+from ..interfaces.inverter_sink import InProcessSink
+from .evaluator import Decision
+
+
+@dataclass(frozen=True)
+class Proposal:
+    decision: Decision
+    frame_id: int
+    payload: bytes
+
+
+@dataclass(frozen=True)
+class SubmitRecord:
+    submitted: bool
+    reason: str
+    run_id: str
+    device_revision: int
+
+
+class OutputGate:
+    """M0 accepts only the in-process sink; no physical sink type exists."""
+
+    def __init__(
+        self,
+        sink: InProcessSink,
+        current_decision: Callable[[], Decision],
+        max_records: int = 100,
+    ) -> None:
+        if type(sink) is not InProcessSink:
+            raise TypeError("only the in-process sink is permitted")
+        self._sink = sink
+        self._current_decision = current_decision
+        self._records: deque[SubmitRecord] = deque(maxlen=max_records)
+
+    @property
+    def records(self) -> tuple[SubmitRecord, ...]:
+        return tuple(self._records)
+
+    def submit(self, proposal: Proposal) -> bool:
+        reason = self._denial(proposal.decision)
+        if reason is None:
+            self._sink.send(proposal.frame_id, proposal.payload)
+        self._records.append(
+            SubmitRecord(
+                submitted=reason is None,
+                reason=reason or "submitted",
+                run_id=proposal.decision.run_id,
+                device_revision=proposal.decision.device_revision,
+            )
+        )
+        return reason is None
+
+    def _denial(self, proposed: Decision) -> str | None:
+        if not self._sink.connected:
+            return "link_down"
+        current = self._current_decision()
+        if current.run_id != proposed.run_id:
+            return "wrong_run"
+        if not current.may_reply:
+            return "no_current_authority"
+        # Covers expiry, new updates, faults and any other change since encoding.
+        if current != proposed:
+            return "decision_changed"
+        return None

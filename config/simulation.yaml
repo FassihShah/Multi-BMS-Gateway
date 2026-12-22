@@ -13,3 +13,7 @@ devices:
   - device_id: sim-B
     interface: sim-b
     profile: synthetic-b-v1
+# Only this battery feeds the synthetic inverter. No other device substitutes.
+virtual_bms:
+  source_device_id: sim-A
+  profile: synthetic-inverter-v1

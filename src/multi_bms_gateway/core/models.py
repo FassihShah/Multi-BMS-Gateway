@@ -133,6 +133,7 @@ class DeviceSnapshot(_Snapshot):
     firmware: str | None
     health: Health
     received_at: datetime | None
+    revision: int
     fields: tuple[tuple[str, FieldState], ...]
 
     def field(self, name: str) -> FieldState:
