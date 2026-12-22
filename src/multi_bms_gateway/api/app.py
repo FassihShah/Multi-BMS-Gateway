@@ -1,0 +1,136 @@
+"""GET-only views of published snapshots. Nothing here can change the gateway."""
+
+from collections.abc import Awaitable, Callable
+from typing import Any
+from uuid import uuid4
+
+from fastapi import FastAPI, Request, Response
+from fastapi.middleware.trustedhost import TrustedHostMiddleware
+from fastapi.responses import JSONResponse
+
+from ..core.models import DeviceSnapshot
+from ..diagnostics.snapshots import Published, Publisher
+
+LOCAL_HOSTS = ["127.0.0.1", "localhost"]
+_Json = dict[str, Any]
+
+
+class _ApiError(Exception):
+    def __init__(self, status: int, code: str) -> None:
+        self.status = status
+        self.code = code
+
+
+def create_app(publisher: Publisher) -> FastAPI:
+    # The interactive docs pages load assets from the internet, so they are off.
+    app = FastAPI(title="Gateway diagnostics", docs_url=None, redoc_url=None)
+
+    @app.middleware("http")
+    async def no_store(
+        request: Request, call_next: Callable[[Request], Awaitable[Response]]
+    ) -> Response:
+        response = await call_next(request)
+        response.headers["Cache-Control"] = "no-store"
+        return response
+
+    app.add_middleware(TrustedHostMiddleware, allowed_hosts=LOCAL_HOSTS)
+
+    @app.exception_handler(_ApiError)
+    async def api_error(request: Request, error: _ApiError) -> JSONResponse:
+        return JSONResponse(
+            {"code": error.code, "request_id": uuid4().hex}, status_code=error.status
+        )
+
+    def latest() -> Published:
+        published = publisher.latest()
+        if published is None:
+            raise _ApiError(503, "no_snapshot_yet")
+        return published
+
+    def envelope(published: Published) -> _Json:
+        return {
+            "run_id": published.snapshot.run_id,
+            "revision": published.snapshot.revision,
+            "taken_at": published.snapshot.taken_at.isoformat(),
+            "snapshot_age_s": publisher.age_s(published),
+            # False means: treat everything below as last reported, not as now.
+            "current": publisher.is_current(published),
+        }
+
+    @app.get("/health")
+    def health() -> JSONResponse:
+        published = publisher.latest()
+        ok = published is not None and publisher.is_current(published)
+        return JSONResponse(
+            {
+                "process": "ok",
+                "worker": "failed" if publisher.worker_failed else "running",
+                "snapshot_age_s": publisher.age_s(published) if published else None,
+            },
+            status_code=200 if ok else 503,
+        )
+
+    @app.get("/api/v1/gateway")
+    def gateway() -> _Json:
+        published = latest()
+        decision = published.decision
+        return envelope(published) | {
+            "mode": decision.source_mode,
+            "destination": "in-process",
+            "physical_transmission": "unavailable",
+            "safety_state": decision.state,
+            "interfaces": [
+                {
+                    "interface": d.interface,
+                    "device_id": d.device_id,
+                    "health": d.health,
+                }
+                for d in published.snapshot.devices
+            ],
+        }
+
+    @app.get("/api/v1/batteries")
+    def batteries() -> _Json:
+        published = latest()
+        return envelope(published) | {
+            "devices": [_device(d) for d in published.snapshot.devices]
+        }
+
+    @app.get("/api/v1/batteries/{device_id}")
+    def battery(device_id: str) -> _Json:
+        published = latest()
+        for device in published.snapshot.devices:
+            if device.device_id == device_id:
+                return envelope(published) | {"device": _device(device)}
+        raise _ApiError(404, "unknown_device")
+
+    @app.get("/api/v1/inverter")
+    def inverter() -> _Json:
+        published = latest()
+        submission = published.last_submission
+        return envelope(published) | {
+            "profile_id": "synthetic-inverter-v1",
+            "peer": "synthetic, in-process",
+            "decision": published.decision.model_dump(mode="json"),
+            "last_submission": None
+            if submission is None
+            else {
+                "submitted": submission.submitted,
+                "reason": submission.reason,
+                "device_revision": submission.device_revision,
+            },
+            # last_submission is history; this says whether a reply went out just now.
+            "replied_this_cycle": published.replied_this_cycle,
+            "replies_sent": published.replies_sent,
+            "last_reply_received_by_peer": None
+            if published.last_reply is None
+            else dict(published.last_reply),
+        }
+
+    return app
+
+
+def _device(device: DeviceSnapshot) -> _Json:
+    body = device.model_dump(mode="json")
+    body["fields"] = dict(body["fields"])
+    return body

@@ -7,10 +7,15 @@ name = "multi-bms-gateway"
 version = "0.1.0"
 description = "Smart Logics Multi-BMS Gateway simulation"
 requires-python = ">=3.11"
-dependencies = ["pydantic>=2,<3", "PyYAML>=6,<7"]
+dependencies = [
+  "fastapi>=0.168,<1",
+  "pydantic>=2,<3",
+  "PyYAML>=6,<7",
+  "uvicorn>=0.58,<1",
+]
 
 [project.optional-dependencies]
-dev = ["pytest", "ruff", "mypy", "types-PyYAML"]
+dev = ["httpx", "pytest", "ruff", "mypy", "types-PyYAML"]
 
 [project.scripts]
 multi-bms-gateway = "multi_bms_gateway.main:main"

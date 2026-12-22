@@ -1,6 +1,22 @@
 # Smart Logics gateway execution memory
 
-Checkpoint: 2026-12-22. Week 1, M0. TASK-001 and TASK-002 are merged into `main`; peer review is still to be recorded. TASK-003 is implemented on `task/003-synthetic-inverter-reply`.
+Checkpoint: 2026-12-22. Week 1, M0. TASK-001 to TASK-003 are merged into `main`; peer review is still to be recorded. TASK-004 is implemented on `task/004-m0-local-api`.
+
+## TASK-004
+
+`--serve` runs the two synthetic batteries in real time on one communication thread, which publishes finished snapshots. The [API](../src/multi_bms_gateway/api/app.py) reads only those, on `127.0.0.1`. The demonstration steps are in the [README](../README.md).
+
+Choices made during implementation, for review:
+
+- Added FastAPI and Uvicorn (MIT, BSD-3-Clause), and httpx for tests. Their pins are in the development lock. Starlette warns that httpx support in its test client is deprecated.
+- A snapshot older than 1 s, or a failed worker, is reported as `current: false`, and `/health` returns 503.
+- The interactive API docs pages are off because they load assets from the internet.
+- `/api/v1/aggregate`, events and export are not built. They belong to TASK-006 and TASK-009.
+
+| Test | Result | Limit of the evidence |
+| --- | --- | --- |
+| AT-OPS-001-01 | Partly run | Stale permission shown through the API with both device IDs, provenance, reason and sink output. A clean virtual environment from the lock was used on the same machine. The internet was not disconnected and no second laptop was used. |
+| AT-DIAG-001-01 | API part passed | Dashboard walkthrough belongs to TASK-010. |
 
 ## TASK-003
 
@@ -21,7 +37,7 @@ Choices made during implementation, for review:
 | AT-INV-001-01 | Passed | Synthetic peer only. No vendor compatibility. |
 | AT-INV-001-03 | Passed | |
 
-Ruff, strict mypy and 53 tests passed locally. Hosted CI and peer review are pending. TASK-004 is next.
+Ruff, strict mypy and 53 tests passed locally, and hosted CI passed for `0904d05`. Peer review is to be recorded.
 
 ## TASK-002
 

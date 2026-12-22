@@ -10,3 +10,4 @@ class InProcessSink:
 
     def send(self, frame_id: int, payload: bytes) -> None:
         self.received.append((frame_id, payload))
+        del self.received[:-1000]  # bounded for long-running simulation
