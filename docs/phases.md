@@ -90,7 +90,7 @@ Expected work in Safety evaluator, inverter profile interface, synthetic peer.
 
 ### TASK-004 · Demonstrate M0 through the normal entry point
 
-Status: In review. Local checks passed on Windows. The offline reproduction on a fresh laptop, hosted CI and peer review are pending.
+Status: In review, merged into `main`. Local checks and hosted CI passed. The offline reproduction on a fresh laptop and peer review are pending.
 
 Expose local read-only gateway and battery snapshots. Publish the laptop command and demonstrate the stale-permission case with the peer and API. Dashboard work starts later.
 
@@ -99,6 +99,8 @@ Expected work in Local API, snapshot publication, smoke tests, README.
 **Done when:** A reviewer reproduces M0 offline after installation and records both device IDs, provenance, decision reason and observed sink output. Record AT-OPS-001-01, AT-DIAG-001-01 at the evidence level reached.
 
 ### TASK-005 · Identify exact equipment and evidence gaps
+
+Status: Open. The [matrix](compatibility-matrix.md) and [hardware list](hardware-bom.md) record the gaps and owner roles. Unit identity, inventory, named owners and landed prices are still needed.
 
 Record exact units, firmware, region, access rights, profile sources and review owners. Mark each required gateway and bench item as owned, loaned or missing. Compare landed prices for missing approved parts. Request missing evidence through the project owner. No connection or purchase is needed to make the register.
 
