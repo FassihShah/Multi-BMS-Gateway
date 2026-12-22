@@ -2,10 +2,10 @@
 
 Project: Smart Logics Multi-BMS Communication Gateway  
 Complexity: Advanced  
-Status: Approved  
-Version: 0.1  
+Status: In review  
+Version: 0.2  
 Owner: Smart Logics technical lead (proposed), with qualified electrical review for physical deployments  
-Last updated: 2026-12-17  
+Last updated: 2026-12-22  
 Based on: [Approved V1 PRD v0.1](PRD.md). Companion to [V1 architecture v0.1](architecture.md).
 
 ## Installations and isolation
@@ -14,8 +14,8 @@ Based on: [Approved V1 PRD v0.1](PRD.md). Companion to [V1 architecture v0.1](ar
 | --- | --- | --- |
 | Developer laptop and CI | Synthetic fixtures, in-memory transport, temporary event DB, test clock. No physical CAN device, commissioning record or bench credential. | Build from the locked manifest. Exercise the documented entry point and read-only API. Delete test state at the end of the run. |
 | Authorized replay or Linux virtual CAN | Approved fixture copies and a dedicated test sink or virtual interfaces. Separate credentials, run IDs, directories and DB. | Verify fixture origin, profile and usage rights. Restrict the runtime to test interfaces. Close them and expire fixture copies under their access policy. |
-| Pi passive monitoring | One approved receive path and a dedicated local evidence directory. No inverter output capability. | Verify artifact digest, exact configuration, permissions, electrical review and approved observation method. Record platform and reference results. Close the receiver before changing mode. |
-| Supervised bench | Separate configuration and service identity with only the approved interfaces. One operator session and one physical gateway owner. Native protections and approved independent instrumentation remain in place. | Verify exact units, baseline, isolation, profile, deadlines, fault policy, signatories and scoped approval. Record the test outcome and close the session. Decommission any active authorization before removing access. |
+| Pi passive monitoring | One approved passive battery receive path and a dedicated local evidence directory. Neither interface has output capability. | Verify artifact digest, exact configuration, permissions, electrical review and approved observation method. Record platform and reference results. Close the receiver before changing mode. |
+| Supervised bench | Separate configuration and service identity with only the approved interfaces. One operator session and one physical gateway owner. Native protections and approved independent instrumentation remain in place. | Verify exact units, the reviewed supported-pair baseline from TASK-017, isolation, profile, deadlines, fault policy, signatories and scoped approval. Record the test outcome and close the session. Decommission any active authorization before removing access. |
 
 Build the application once per supported target. Ship the tested package, pinned dependency manifest, built UI, schema and redacted configuration examples together. Record architecture/OS, dependency and artifact digests, configuration schema, and supported profile revisions. Provision real profiles and protected credentials separately. A supervisor such as systemd can restart the process into an unarmed state. Do not start a physical run solely because installation, CI or a service restart succeeded.
 
@@ -27,7 +27,7 @@ Build the application once per supported target. Ship the tested package, pinned
 | Laptop M0 | Technical lead reproduces two distinguishable batteries, synthetic peer response and denied stale permission with the laptop offline. Record the command, results and package digest. | The demonstration requires physical dependencies, or stale evidence can authorize output. |
 | Verified-profile replay | Protocol reviewer links each mapping to authorized evidence and profile revision. Compare normal, startup, missing-field and failure behavior. S6 and S7 have independent records. | Trace coverage, timing or resolution is unknown. Mark the affected capability blocked. |
 | Target Pi qualification | Technical lead records measured operating headroom under expected receive rates, dashboard polling, export, storage pressure, reconnect and faults. Check isolation, installation and restore. | Queue residence, scheduler delay, transport buffering or load exceeds a verified budget or that budget is unknown. |
-| Physical observation and supervised test | Qualified electrical reviewer approves the appropriate arrangement and specific failure/recovery procedure. An authorized operator records exact units and session. Review measured results against the baseline. | Missing approval blocks the affected mode. A fault ends ordinary authority. Follow only the approved device-specific procedure. |
+| Physical observation and supervised test | Qualified electrical reviewer approves the appropriate arrangement and specific failure/recovery procedure. A passive reference capture under TASK-017 has its own prior approval. For physical virtual BMS validation the reviewer must first accept that baseline and the exact unit, role and profile evidence for each enabled direction. An authorized operator records exact units and session. Review measured results against the baseline. | Missing approval blocks the affected mode. A fault ends ordinary authority. Follow only the approved device-specific procedure. |
 | Four-week handover | Smart Logics project owner reviews software, verified profiles, BOM, matrix, results, deviations, backup/recovery evidence and limitations. | A hardware result lacks evidence. Record the actual narrower release scope, including simulation or passive monitoring as applicable. |
 
 ## Runtime visibility and capacity

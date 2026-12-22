@@ -517,11 +517,11 @@ Start **now** with Milestone M0. Hardware documentation work can happen in paral
 
 1. Initialize the repository/package, README, `pyproject.toml`, Git ignores, configuration and CI. Preserve existing files if the repository is not empty.
 2. Implement typed transport frames and a synthetic in-process CAN-like transport. The simulation must not access physical devices.
-3. Implement a synthetic battery profile and deterministic simulator with a clearly artificial message format.
+3. Implement two independent synthetic battery drivers with different artificial layouts, scales and fault encodings as defined in the [protocol evidence register](docs/protocol-evidence-register.md).
 4. Implement normalized device state and a registry for two simulated batteries with independent identities.
 5. Implement field-level validation and freshness, distinguishing valid, stale, missing, invalid and unsupported data.
 6. Implement a minimal deterministic safety-state evaluator and output policy. Ensure physical TX is unavailable in M0.
-7. Implement a synthetic inverter peer and separate virtual BMS adapter interface. Produce only synthetic output based on allowed simulation decisions.
+7. Implement a synthetic inverter peer and separate virtual BMS adapter interface. M0 selects sim-A only for permitted synthetic output; sim-B remains visible and cannot replace A on failure. Week 2 adds a separately selected synthetic aggregate under [F03](docs/specs/F03-device-state.md).
 8. Add a local read-only FastAPI service exposing gateway status and snapshots.
 9. Add automated tests for both normal data flow and blocked/unsafe cases.
 10. Provide a reproducible run command and record blockers/future steps. Do not implement guessed Pylontech or Solis messages.
@@ -578,7 +578,11 @@ A blocked criterion is reported as blocked, not as a pass. A simulation-only out
 - Automated tests, test reports and approved integration evidence.
 - Documented unresolved risks, limitations, licenses and V2 recommendations.
 
+For physical virtual BMS validation, require the verified working supported-pair trace under TASK-017 and the separate commissioning gates. Possible battery requests, handshake exchanges and heartbeats need verified roles, payloads, cadence and failure behavior before physical battery TX can be considered. Passive monitoring stays receive-only.
+
 ## 16. V2 and product evolution
+
+V1 occupies both channels of the proposed hardware. Supporting additional independent buses requires more interfaces, or independently verified addressing on a permitted shared topology. See [interface binding](docs/architecture.md). V1 still permits only one physical battery.
 
 V2 will introduce **multiple additional battery manufacturers**, not just one additional brand. The specific manufacturer candidates and inverter expansion will be prioritized separately.
 

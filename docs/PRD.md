@@ -2,17 +2,17 @@
 
 Project: Smart Logics Multi-BMS Communication Gateway  
 Complexity: Advanced  
-Status: Approved  
-Version: 0.1  
+Status: In review  
+Version: 0.2  
 Owner: Smart Logics project owner (scope), technical lead (engineering review)  
-Last updated: 2026-12-17  
+Last updated: 2026-12-22  
 Based on: [project brief of 17 December 2026](../CLAUDE.md) and the owner's selection of full four-week V1 with M0 first.
 
 ## Outcome and success
 
 Smart Logics needs to translate the information a battery management system (BMS) provides into the battery profile an inverter expects. The immediate users are integration engineers who need to see which data the gateway trusted, what decision followed, and whether a result came from simulation or real equipment. Protocol communication alone cannot establish electrical compatibility.
 
-**M0 is the first delivery milestone.** On a laptop, two independent synthetic batteries produce different normalized readings. A synthetic inverter receives permitted output through the safety checks. When a critical permission expires while voltage updates continue, the stale permission is visible through the local API and the peer receives no newly authorized output based on it. A developer must be able to reproduce both cases without purchasing equipment.
+**M0 is the first delivery milestone.** On a laptop, two artificial protocols use distinct drivers to produce the same normalized contract. The virtual BMS selects sim-A only; sim-B remains independently visible. Week 2 adds an explicitly selected fixed-membership synthetic aggregate. A synthetic inverter receives permitted output through the safety checks. When a critical permission expires while voltage updates continue, the stale permission is visible through the local API and the peer receives no newly authorized output based on it. A developer must be able to reproduce both cases without purchasing equipment.
 
 **The four-week V1 target** adds verified Pylontech decoding, a verified Solis S6 profile, a local engineering dashboard and evidence for handover. The team may finish with a limited simulation/read-only demonstration if documents or approvals are unavailable. Every hardware-dependent claim retains its own status. Smart Logics reviews the demonstrated scope at handover.
 
@@ -47,7 +47,7 @@ These linked specifications own the functional requirements, operating states, a
 | Feature and acceptance cases | M0 | Full V1 |
 | --- | --- | --- |
 | [F01 · Simulation and replay](specs/F01-simulation-and-replay.md) | Deterministic two-battery scenario | Authorized trace replay into a test sink |
-| [F02 · Battery acquisition](specs/F02-battery-acquisition.md) | Artificial inputs from F01 | Verified single-battery decoding and monitoring |
+| [F02 · Battery acquisition](specs/F02-battery-acquisition.md) | Artificial inputs from F01 | Verified single-battery acquisition, passive monitoring and evidence-gated battery exchanges |
 | [F03 · Device state](specs/F03-device-state.md) | Independent snapshots and field freshness | Separate synthetic aggregate and validated single-battery state |
 | [F04 · Safety and transmission](specs/F04-safety-and-transmission.md) | Deterministic decisions, physical output unavailable | Send-boundary checks, fault handling and approved recovery |
 | [F05 · Inverter profiles](specs/F05-inverter-profiles.md) | Synthetic peer and virtual BMS | Verified S6 simulation/replay, conditional supervised S6 test, independent S7 assessment |
@@ -60,7 +60,7 @@ These linked specifications own the functional requirements, operating states, a
 | Simulation (default) | Synthetic batteries to a synthetic inverter peer | Software behavior under declared synthetic assumptions |
 | Replay | Authorized recorded trace to a test sink | Repeatable handling of the covered observations |
 | Live monitoring | Approved passive acquisition from one verified source; physical inverter transmission disabled | Read-only field coverage and communication health for the recorded unit |
-| Supervised live (disabled by default) | One verified physical battery to the approved inverter profile, subject to all safety and commissioning gates | Only the exact configuration, conditions and behavior witnessed in the approved test |
+| Supervised live (disabled by default) | One verified battery and one inverter on separate interfaces. Each outgoing exchange requires verified behavior and authority for that endpoint | Only the exact configuration, conditions and behavior witnessed in the approved test |
 
 Modes are mutually exclusive. The operator cannot select a mode or authorize physical output through the diagnostic interface. Incomplete evidence for a critical field blocks authorization. Physical fault response, including whether silence is acceptable, requires device-specific evidence.
 
@@ -88,6 +88,8 @@ The registry keeps per-device identity, profile, source mode, units, receipt tim
 | Safe bench arrangement and passive monitoring method | Electrical reviewer approves isolation, instrumentation, commissioning and stop/recovery procedure. Record operator and scope for each test. | Physical observation or transmission as applicable |
 | S7 equivalence and endurance window | Review S7-specific evidence; schedule an endurance run only with authorization and a feasible window. | Those individual claims |
 | Storage limits, event access, target resource budgets and named signatories | Technical lead and project owner record settings, reviewers and acceptance thresholds by the relevant review. | Deployment or handover claims to which they apply |
+
+The [protocol evidence register](protocol-evidence-register.md) owns message-level evidence for both directions, including possible battery requests, handshakes and heartbeats. Physical TX on both interfaces defaults to disabled. Before physical virtual BMS validation, require a reviewed baseline trace of the working manufacturer-supported exact pairing covering startup, steady exchange, limits, faults and loss/recovery. Missing evidence blocks the affected physical claim.
 
 These gaps do not block M0 or review of these product requirements. No profile numbers, hardware tolerances, regulatory certification, availability SLA or pricing are assumed.
 

@@ -2,10 +2,10 @@
 
 Project: Smart Logics Multi-BMS Communication Gateway  
 Complexity: Advanced  
-Status: Approved  
-Version: 0.1  
+Status: In review  
+Version: 0.2  
 Owner: Smart Logics technical lead (proposed architecture owner)  
-Last updated: 2026-12-17  
+Last updated: 2026-12-22  
 Based on: [Approved V1 PRD v0.1 and F01–F06](PRD.md). Companion: [Deployment, release and recovery](operations.md).
 
 ## What runs, and why
@@ -18,11 +18,13 @@ The decision that matters most is **who can send**. Only the mode-specific trans
 flowchart TD
     source["Source selected for this run: synthetic, trace, or approved CAN A"] --> decoder["Battery profile decoder"]
     decoder --> reg["Per-device registry and field quality"]
-    reg --> state["Selected physical device or synthetic aggregate"]
+    reg --> state["M0 sim-A, Week 2 synthetic aggregate, or one physical battery"]
     state --> safety["Safety decision"]
     peer["Selected inverter peer or verified CAN B input"] --> profile["Virtual BMS profile"]
     safety --> profile
     profile --> gate["Transport send boundary: recheck current authority"]
+    decoder -.->|Profile-declared battery action| gate
+    gate -.->|Verified supervised exchange only| batterySink["Bound CAN A send capability"]
     gate --> sink["Mode-bound test sink or authorized CAN B"]
     reg --> snap["Immutable diagnostic snapshot"]
     safety --> snap
@@ -40,7 +42,7 @@ The diagram shows alternative transports. Live monitoring has no inverter sink. 
 | Responsibility | Owner and contract | Approved requirements |
 | --- | --- | --- |
 | Startup and transport lifecycle | Validate one mode and a compatible set of sources, sinks and profiles before opening anything. Provide separate receive and send capabilities. Only the composition root builds adapters. | FR-SIM-001, FR-SAFE-002 |
-| Battery sources and decoders | Synthetic generator or replay reader supplies labeled frames. A verified Pylontech adapter accepts frames from the bound interface and emits typed partial updates. RS-485 remains optional pending documentation. | FR-SIM-002, FR-BAT-001, FR-BAT-002 |
+| Battery sources and decoders | Synthetic generator or replay reader supplies labeled frames. Independent A/B synthetic drivers and the verified battery driver emit the same typed updates. A battery profile may propose a documented request, handshake or heartbeat. Only the transport gate may submit it. RS-485 remains optional pending documentation. | FR-SIM-002, FR-SIM-003, FR-BAT-001, FR-BAT-002, FR-BAT-003 |
 | Normalization and registry | Sole writer of per-device state. Bind identity to configured interface, device and profile. Derive quality per field and expose coherent revisions. | FR-STATE-001 |
 | Composition | Select the validated single physical device or compute declared synthetic metrics. Return unavailable when required inputs are missing. Keep individual sources visible. | FR-STATE-002 |
 | Safety evaluator | Evaluate a coherent revision against the profile’s critical fields, independent native permissions and limits, faults, mode, provenance and current link state. Return a reasoned decision. | FR-SAFE-001 |
@@ -59,6 +61,12 @@ The diagram shows alternative transports. Live monitoring has no inverter sink. 
 | `diagnostics/`, `api/` inside the package | Read models, event store, authorization and local API |
 | `dashboard/`, `config/`, `tests/`, `deploy/` at repository root | UI, versioned nonsecret settings, tests/fixtures and later Pi service definitions |
 
+### Interface binding and profile selection
+
+Bind each transport instance to a configured interface identity, bus role, capabilities and permitted profiles. Resolve driver registration at startup. Frame routing uses the interface plus any verified device address and profile rules. Reject ambiguous identity or aliases that resolve both V1 roles to the same physical bus. Extra independent transport instances and documented, distinguishable addresses can be represented by the same contract for V2. The proposed two-channel board already dedicates A to one battery and B to one inverter. Another independent bus needs additional interfaces; sharing a bus would need proven addressing and approved topology. V1 rejects additional physical battery sources.
+
+Both directions of any battery dialogue are defined in the [evidence register](protocol-evidence-register.md). Pending requests, expected replies and timeouts belong to the profile bound to that interface and run. No receive callback, timer or driver can send directly. At submission the shared gate checks the endpoint, direction, message role, profile revision, current session, evidence and deadline. A battery-side grant does not authorize inverter TX or vice versa. Passive monitoring has no TX capability on either side. Bus-off or uncertain delivery invalidates affected proposals and records health; reopening requires new evidence and fresh authorization. The [synthetic aggregation policy](specs/F03-device-state.md) applies only in its explicit Week 2 scenario.
+
 ## State, ordering and timing
 
 | Internal type | Key fields | Ownership and lifetime |
@@ -76,7 +84,7 @@ Monotonic time drives scheduling, field expiry and the send check. At the expiry
 1. The communication worker receives a permitted synthetic snapshot and encodes a candidate reply. Before handing it to the sink, a voltage update arrives and the charge permission reaches its expiry.
 2. The same worker serializes state mutation, deadline evaluation, revocation and submission. It processes pending invalidations, reads the monotonic clock at submission, and compares the candidate’s run, source, mode, revision, profile, authorization generation and deadline with current state.
 3. A mismatch discards the candidate. The worker records the reason and may evaluate a new decision. The transport never queues stale candidates for retry. The diagnostic reader can now show fresh voltage alongside stale permission.
-4. A successful submit means only that the selected transport accepted the frame. Driver, kernel and bus queues can outlive that check. For a physical profile, reviewers must bound that delay, account for already-submitted traffic and approve loss/recovery behavior before enabling transmission.
+4. A successful submit means only that the selected transport accepted the frame. Driver, kernel and bus queues can outlive that check. For a physical profile, reviewers must bound that delay, account for already-submitted traffic and approve loss/recovery behavior before enabling transmission. A verified baseline from TASK-017 is also required before physical virtual BMS validation.
 
 Use a dedicated communication thread with a single state writer and a bounded, nonblocking transport submission. Process capped receive batches so continuous input cannot starve deadlines. Treat an overrun, critical input backlog beyond its budget, or indeterminate transport outcome as a fault affecting output eligibility. Never drain an unknown backlog and immediately declare ready. Scheduling budgets and permitted physical queue behavior depend on exact profile evidence. The API thread reads a published pointer to an immutable snapshot. Snapshot publication uses a short synchronization boundary. A separate writer handles SQLite I/O. Size limits apply also to diagnostic queues, export work and payloads. Release measurements must cover contention within the shared process.
 
@@ -87,7 +95,7 @@ Use a dedicated communication thread with a single state writer and a bounded, n
 | Simulation | Synthetic input and synthetic peer only | Default. Reject a physical destination before resolving or opening an adapter. |
 | Replay | Authorized file input and test sink only | Verify fixture identity, profile and provenance. Reject unknown mapping. |
 | Live monitoring | Approved passive battery receive path only | Require exact unit binding and approved observation setup. A reconnect begins with fresh acquisition. |
-| Supervised live | One verified battery input and a matched inverter interface | Disabled by default. Require approved profile, failure behavior, bench authorization and current safety decision. |
+| Supervised live | One verified battery interface and one matched inverter interface, with independent RX/TX capabilities | Disabled by default. Require approved profile, failure behavior, bench authorization and current safety decision. |
 
 For the proposed supervised launch, a protected local commissioning record identifies the operator, approved test, exact units/interfaces, configuration and profile digests, permitted actions and validity window. A local operator must activate that record for **this process run** through an OS-restricted local channel. The technical lead and electrical reviewer define who may issue and activate it before any bench deployment. Validate the record against locally protected approval material. The operator channel can revoke authority, cannot manufacture profile evidence, and is absent from M0, replay and monitoring. Dashboard and export credentials confer no commissioning rights. Fault, authorization expiry, operator revocation, mode change or restart invalidates the session and pending proposals. An approved recovery procedure is required to open a fresh session. A stored record or a service restart cannot re-arm the gateway.
 
