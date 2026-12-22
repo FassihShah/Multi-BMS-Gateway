@@ -40,6 +40,14 @@ python -m multi_bms_gateway.main --config config/simulation-aggregate.yaml
 
 This scenario feeds the synthetic peer from sim-A and sim-B as one fixed pair; add `--serve` to read it at `/api/v1/aggregate`. A direction is permitted only if both batteries allow it on fresh evidence, with the smaller of their two limits. A fault, unknown fault information or a silent battery blocks both directions. The SoC is weighted by made-up capacities and is for display only. These rules are test definitions and must not be applied to real batteries.
 
+## Replay a trace
+
+```sh
+python -m multi_bms_gateway.main --replay fixtures/replay/artificial-a/manifest.yaml
+```
+
+Replay runs on the times in the trace, labels everything `replay`, and sends replies only to the in-process test sink. A manifest must say who allowed the trace to be used, identify the trace by its SHA-256, and tie every interface to a device and profile; otherwise nothing is replayed. The included trace is hand-made. No recording of real equipment exists in this project, and a manifest's `granted_by` field is a record, not proof of permission.
+
 ## Event history and export
 
 With `--serve`, changes in safety state, device health and replies, rejected frames, denied outputs and export attempts are kept in `var/events.sqlite3`, bounded by row count and age. Read them newest first at `/api/v1/events`; follow `next_cursor` for older pages.

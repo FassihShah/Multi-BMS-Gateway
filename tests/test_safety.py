@@ -168,8 +168,8 @@ def test_at_inv_001_03_only_sim_a_feeds_the_peer() -> None:
 def test_other_mode_is_blocked_and_other_run_is_refused() -> None:
     bench = Bench().healthy()
     snapshot = bench.rig.registry.snapshot()
-    replayed = snapshot.device("sim-A").model_copy(update={"source_mode": "replay"})
-    blocked = evaluate(snapshot.model_copy(update={"devices": (replayed,)}), "sim-A")
+    live = snapshot.device("sim-A").model_copy(update={"source_mode": "monitoring"})
+    blocked = evaluate(snapshot.model_copy(update={"devices": (live,)}), "sim-A")
     assert blocked.state == SafetyState.BLOCKED and not blocked.may_reply
 
     _, proposal = bench.bms.propose()

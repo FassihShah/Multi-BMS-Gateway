@@ -27,6 +27,7 @@ from .interfaces.inverter_sink import InProcessSink
 from .interfaces.simulated import SimulationTransport
 from .settings import EventSettings, SimulationSettings
 from .simulator.live import LiveSimulation
+from .simulator.replay import ReplayRejected, replay
 from .simulator.scenario import run_scenario
 
 
@@ -46,7 +47,23 @@ def main(argv: Sequence[str] | None = None) -> int:
         metavar="SECONDS",
         help="with --serve: batteries stop reporting permissions after this long",
     )
+    parser.add_argument(
+        "--replay",
+        type=Path,
+        metavar="MANIFEST",
+        help="replay a described trace into the test sink instead of simulating",
+    )
     args = parser.parse_args(argv)
+    if args.replay:
+        if args.serve:
+            parser.error("--replay cannot be combined with --serve")
+        try:
+            records = replay(args.replay)
+        except ReplayRejected as error:
+            parser.exit(2, f"Replay rejected: {error}\n")
+        for record in records:
+            print(json.dumps(record))
+        return 0
     try:
         settings = SimulationSettings.load(args.config)
     except (OSError, UnicodeError, yaml.YAMLError, ValidationError) as error:
