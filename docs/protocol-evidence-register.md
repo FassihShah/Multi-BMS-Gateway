@@ -24,7 +24,7 @@ Unit identity, access rights, reviewers and compatibility claims are tracked in 
 | Pylontech reference battery · telemetry, permissions and limits | Unknown for all fields | Confirm which messages the battery sends and whether it waits for a request | Unknown, including behavior after loss | Unverified. Obtain exact-unit documentation and baseline per TASK-017. |
 | Pylontech reference battery · possible requests, handshake or heartbeat | Unknown for all fields | Determine whether each exchange exists, initiator, recipient and any reply; do not infer direction from CAN ID alone | Required order, cadence, timeout and response to absent/invalid traffic unknown | Unverified. TASK-017 and FR-BAT-003. No physical battery TX authorized. |
 | Solis S6 reference · inverter-facing exchange | Unknown for all fields | Establish traffic in each required direction on the supported reference pairing | Startup, limits, faults, timing, loss and recovery unknown | Unverified. TASK-017 and FR-INV-002. No physical virtual BMS validation until baseline review. |
-| Solis S7 reference · separate assessment | Unknown for all fields | Independently establish exact-unit roles | Unknown for this family and firmware | Unverified. TASK-015. S6 evidence confers no S7 status. |
+| Solis S7 reference · separate assessment | Unknown for all fields | Independently establish exact-unit roles | Unknown for this family and firmware | Unverified. See the [S7 assessment](s7-assessment.md). S6 evidence confers no S7 status. |
 
 ### Synthetic definitions · in-process test vocabulary only
 
