@@ -14,7 +14,14 @@ from ..core.clock import Clock
 from ..core.models import Frame, SourceMode
 from ..core.registry import Registry
 from ..safety.battery_tx import BatteryGate
-from .can import CanBackend, CanMessage, CanReceiver
+from .can import (
+    CanBackend,
+    CanMessage,
+    CanReceiver,
+    MisboundInterface,
+    check_binding,
+    supported_frame,
+)
 
 
 class Link(StrEnum):
@@ -29,10 +36,6 @@ class BatteryBinding:
     adapter_id: str  # the physical adapter this channel must resolve to
     mode: Literal["monitoring", "supervised"] = "monitoring"
     inverter_channel: str | None = None
-
-
-class MisboundInterface(ValueError):
-    pass
 
 
 class BatteryCanAdapter:
@@ -73,18 +76,15 @@ class BatteryCanAdapter:
         self._check_binding()
 
     def _check_binding(self) -> None:
-        """Uses identification only, so a wrong channel is never opened."""
         binding = self._binding
-        found = self._backend.identify(binding.channel)
-        if found != binding.adapter_id:
-            raise MisboundInterface("battery channel is not the expected adapter")
-        if binding.inverter_channel is None:
-            if binding.mode == "supervised":
-                raise MisboundInterface("supervised mode must name the inverter")
-            return
-        other = self._backend.identify(binding.inverter_channel)
-        if other is None or other == found:
-            raise MisboundInterface("inverter channel is unknown or aliased")
+        if binding.mode == "supervised" and binding.inverter_channel is None:
+            raise MisboundInterface("supervised mode must name the inverter")
+        check_binding(
+            self._backend,
+            binding.channel,
+            binding.adapter_id,
+            binding.inverter_channel,
+        )
 
     def open(self) -> bool:
         if self._receiver is not None:
@@ -149,12 +149,7 @@ class BatteryCanAdapter:
         return None
 
     def _accept(self, message: CanMessage) -> None:
-        if (
-            message.extended
-            or message.remote
-            or not 0 <= message.frame_id <= 0x7FF
-            or len(message.payload) > 8
-        ):
+        if not supported_frame(message):
             self._note("discarded:unsupported_frame_format")
             return
         if self._gate and self._gate.is_reply_id(message.frame_id):

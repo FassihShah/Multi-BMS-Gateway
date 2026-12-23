@@ -16,9 +16,8 @@ from multi_bms_gateway.interfaces.battery_can import (
     BatteryBinding,
     BatteryCanAdapter,
     Link,
-    MisboundInterface,
 )
-from multi_bms_gateway.interfaces.can import BusState, CanMessage
+from multi_bms_gateway.interfaces.can import BusState, CanMessage, MisboundInterface
 from multi_bms_gateway.safety.battery_tx import (
     BatteryGate,
     BatteryGrant,
@@ -390,6 +389,6 @@ def test_reconnect_does_not_restore_a_grant() -> None:
 def test_application_entry_point_cannot_reach_the_adapter() -> None:
     code = (
         "import sys, multi_bms_gateway.main; "
-        "sys.exit(any(m.endswith(('battery_can', 'battery_tx')) for m in sys.modules))"
+        "sys.exit(any(m.endswith(('battery_can', 'battery_tx', 'inverter_can')) for m in sys.modules))"
     )
     assert subprocess.run([sys.executable, "-c", code], check=False).returncode == 0

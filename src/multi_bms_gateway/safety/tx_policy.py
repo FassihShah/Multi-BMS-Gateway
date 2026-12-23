@@ -5,7 +5,7 @@ from collections.abc import Callable
 from dataclasses import dataclass
 from typing import Protocol
 
-from ..interfaces.inverter_sink import InProcessSink
+from ..interfaces.inverter_sink import CanSink, InProcessSink
 from .evaluator import Decision
 from .session import Role, Session
 
@@ -41,17 +41,23 @@ class SubmitRecord:
 
 
 class OutputGate:
-    """M0 accepts only the in-process sink; no physical sink type exists."""
+    """The one send boundary for the inverter side.
+
+    A CAN sink is accepted only with a supervised session bound to its channel.
+    """
 
     def __init__(
         self,
-        sink: InProcessSink,
+        sink: InProcessSink | CanSink,
         current_decision: Callable[[], Authority],
         max_records: int = 100,
         session: Session | None = None,
     ) -> None:
-        if type(sink) is not InProcessSink:
-            raise TypeError("only the in-process sink is permitted")
+        if type(sink) is CanSink:
+            if session is None or session.scope.interface != sink.channel:
+                raise ValueError("a CAN sink needs a session bound to its channel")
+        elif type(sink) is not InProcessSink:
+            raise TypeError("only the in-process or CAN sink is permitted")
         self._sink = sink
         self._current_decision = current_decision
         # Supervised policy. Without it no fault response can be sent at all.
@@ -65,9 +71,7 @@ class OutputGate:
     def submit(self, proposal: Proposal) -> bool:
         reason = self._denial(proposal)
         if reason is None:
-            self._sink.send(proposal.frame_id, proposal.payload)
-            if self._session:
-                self._session.sent(proposal.role)
+            reason = self._send(proposal)
         self._records.append(
             SubmitRecord(
                 submitted=reason is None,
@@ -78,12 +82,26 @@ class OutputGate:
         )
         return reason is None
 
+    def _send(self, proposal: Proposal) -> str | None:
+        try:
+            self._sink.send(proposal.frame_id, proposal.payload)
+        except OSError:
+            # It may or may not have left. Never retried automatically.
+            if self._session:
+                self._session.uncertain(proposal.role)
+            return "uncertain_send"
+        if self._session:
+            self._session.sent(proposal.role)
+        return None
+
     def _denial(self, proposal: Proposal) -> str | None:
         proposed = proposal.decision
         if not self._sink.connected:
             if self._session:
                 self._session.fault("link_down")
             return "link_down"
+        if not self._sink.accepts(proposal.frame_id, proposal.payload):
+            return "unsupported_frame"
         current = self._current_decision()
         if current.run_id != proposed.run_id:
             return "wrong_run"
