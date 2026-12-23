@@ -214,11 +214,13 @@ Obtain authorized traces of a working manufacturer-supported Pylontech/Solis pai
 
 ### TASK-018 · Battery-side physical CAN adapter
 
-Status: In review. The adapter and battery send gate passed their mock-backend tests. No hardware CAN backend exists, so nothing has run on a real or virtual bus. Peer review is pending.
+Status: In review, merged into `main`. The adapter and battery send gate passed their mock-backend tests and hosted CI. No hardware CAN backend exists, so nothing has run on a real or virtual bus. Peer review is pending.
 
 Implement configurable battery interface binding, RX-only monitoring, a separate default-disabled supervised TX capability, link health, bus-off invalidation and reconnect. Exercise profile-directed request, handshake and heartbeat proposals with a fake backend; actual manufacturer behavior remains unsupported until verified. Done when AT-BAT-002-02 and AT-BAT-003-01 demonstrate correct binding, capability separation and recovery without a device.
 
 ### TASK-019 · Inverter-side physical CAN adapter
+
+Status: In review. The adapter passed its mock-backend tests. No hardware CAN backend exists, so nothing has run on a real or virtual bus. Peer review is pending.
 
 Implement independent inverter binding, inbound requests, bounded send through the shared gate and reporting for bus-off, uncertain submission and recovery. Reject aliased battery/inverter endpoints before opening. Done when AT-INV-001-04 passes on mock CAN with wrong-binding and stale/recovery cases, without hardware access.
 

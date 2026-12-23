@@ -143,6 +143,12 @@ class Session:
             self._response_sent = True
         self._note(f"sent:{role}")
 
+    def uncertain(self, role: Role) -> None:
+        """A send may have left. Spend it, latch and drop every grant."""
+        self.sent(role)
+        self.fault("uncertain_send")
+        self.revoke("uncertain_send")
+
     def _change(self, event: str) -> None:
         self.generation += 1
         self._note(event)

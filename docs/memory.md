@@ -1,6 +1,25 @@
 # Smart Logics gateway execution memory
 
-Checkpoint: 2026-12-22. TASK-001 to TASK-004, TASK-006, TASK-007 (artificial traces), TASK-009 to TASK-011, TASK-015 and the TASK-005 records are merged into `main`; TASK-005 stays open for equipment details. TASK-018 is written on `task/018-battery-can-adapter`. Peer review and the offline reproduction on a fresh laptop are still open.
+Checkpoint: 2026-12-23. TASK-001 to TASK-004, TASK-006, TASK-007 (artificial traces), TASK-009 to TASK-011, TASK-015, TASK-018 and the TASK-005 records are merged into `main`; TASK-005 stays open for equipment details. TASK-019 is written on `task/019-inverter-can-adapter`. Peer review and the offline reproduction on a fresh laptop are still open.
+
+## TASK-019
+
+An [inverter CAN adapter](../src/multi_bms_gateway/interfaces/inverter_can.py) takes inbound requests and lends a sender to a [CAN sink](../src/multi_bms_gateway/interfaces/inverter_sink.py). Sending still goes only through the [output gate](../src/multi_bms_gateway/safety/tx_policy.py). The application does not import the adapter and never builds a CAN sink or a session.
+
+The gate now accepts a CAN sink as well as the in-process sink, but only with a session bound to the same channel. This widens the earlier in-process-only rule and needs technical lead review.
+
+Choices made during implementation, for review:
+
+- Listen mode is the default. A sender is opened only in supervised mode with a verified contract.
+- The battery and inverter channels must resolve to different, expected adapters before either mode opens.
+- Only the declared request is answered. Replies must use a declared frame id and fit 8 bytes.
+- A bus error, backlog, close or uncertain send latches the session and drops every grant. Reopening needs explicit recovery and a new grant.
+- The synthetic inverter reply is 9 bytes and cannot be sent over classic CAN. Tests use a fixture reply.
+- Request-driven replies only. No timed or heartbeat output exists, and no profile evidence calls for one.
+
+| Test | Result | Limit of the evidence |
+| --- | --- | --- |
+| AT-INV-001-04 | Passed with a fake backend | Fixture request and reply. Says nothing about a real adapter or inverter. |
 
 ## TASK-018
 
