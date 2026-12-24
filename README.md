@@ -58,12 +58,20 @@ With `--serve`, changes in safety state, device health and replies, rejected fra
 
 Export is disabled unless `GATEWAY_EXPORT_CREDENTIAL` is set in the server's environment. `/api/v1/events/export?start=...&end=...` then needs `Authorization: Bearer <credential>`, takes times with a time zone, and is limited in range, rows, bytes and request rate. Do not put the credential in a URL or a config file. If storage fails, the gateway keeps running and `/health` reports the event history as degraded.
 
+## Release package
+
+```sh
+python scripts/build_release.py
+```
+
+This needs a clean working tree. It writes `dist/release-<revision>/` with the source, the built package, the configuration schema and a manifest of digests and dependency licenses. The [handover](docs/handover.md) explains how to install from it and what the release does and does not show.
+
 ## Verify changes
 
 ```sh
-python -m ruff check src tests
-python -m ruff format --check src tests
-python -m mypy src tests
+python -m ruff check src tests scripts
+python -m ruff format --check src tests scripts
+python -m mypy src tests scripts
 python -m pytest -q
 ```
 
