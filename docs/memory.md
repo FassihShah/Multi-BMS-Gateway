@@ -1,6 +1,20 @@
 # Smart Logics gateway execution memory
 
-Checkpoint: 2026-12-23. TASK-001 to TASK-004, TASK-006, TASK-007 (artificial traces), TASK-009 to TASK-011, TASK-015, TASK-018 and the TASK-005 records are merged into `main`; TASK-005 stays open for equipment details. TASK-019 is written on `task/019-inverter-can-adapter`. Peer review and the offline reproduction on a fresh laptop are still open.
+Checkpoint: 2026-12-24. TASK-001 to TASK-004, TASK-006, TASK-007 (artificial traces), TASK-009 to TASK-011, TASK-015, TASK-018, TASK-019 and the TASK-005 records are merged into `main`; TASK-005 stays open for equipment details. TASK-016 is written on `task/016-release-evidence`. TASK-008, 012, 013, 014 and 017 are blocked on equipment, evidence or approval. Peer review, owner acceptance and the offline reproduction on a fresh laptop are still open.
+
+## TASK-016
+
+A [handover and acceptance record](handover.md) states the release as simulation and replay only, traces the six stakeholder anchors and every acceptance test to a result or blocker, and lists open tickets, limitations, licenses and later work. A [build script](../scripts/build_release.py) writes the source, wheel, configuration schema and a manifest of digests to `dist/`. Hosted CI now runs it.
+
+Choices made during implementation, for review:
+
+- The release folder is built from a clean commit and is not stored in the repository.
+- The manifest lists declared dependency licenses. The project has no license file; the owner needs to decide.
+
+| Test | Result | Limit of the evidence |
+| --- | --- | --- |
+| AT-OPS-001-01 | Partly run | Installed from a rehearsal release into a new folder and environment on the same machine; 186 tests, both scenarios, replay and the live stale-permission case passed. No second laptop, internet not disconnected. |
+| AT-AUD-001-01 | Partly run | Three claims traced in the handover. No approved retention or export policy exists to check against. |
 
 ## TASK-019
 

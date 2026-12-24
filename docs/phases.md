@@ -5,7 +5,7 @@ Complexity: Advanced
 Status: In review  
 Version: 0.3  
 Owner: Smart Logics technical lead (delivery), project owner (handover)  
-Last updated: 2026-12-22  
+Last updated: 2026-12-24  
 Based on: [Approved V1 PRD and F01–F06](PRD.md), [architecture](architecture.md), [operations](operations.md), [design](design.md) and [engineering rules](rules.md). Companion: [Deployment cost model](costing/cost-model.md).
 
 ## Delivery objective and gates
@@ -202,6 +202,8 @@ Expected work in S7 evidence record, compatibility matrix.
 
 ### TASK-016 · Release the demonstrated scope and evidence
 
+Status: In review. The [handover](handover.md) and release build are prepared for a simulation-only scope. Peer review, the second-laptop offline reproduction and owner acceptance are pending.
+
 Gather test results, package/config, BOM, approved mappings, diagnostic export, installation/troubleshooting notes, licenses, limitations and future work. Review actual results or blockers for 7, 8, 12, 13, 14, 17, 18 and 19.
 
 Expected work in Release manifest, compatibility matrix, handover and acceptance record.
@@ -220,7 +222,7 @@ Implement configurable battery interface binding, RX-only monitoring, a separate
 
 ### TASK-019 · Inverter-side physical CAN adapter
 
-Status: In review. The adapter passed its mock-backend tests. No hardware CAN backend exists, so nothing has run on a real or virtual bus. Peer review is pending.
+Status: In review, merged into `main`. The adapter passed its mock-backend tests. No hardware CAN backend exists, so nothing has run on a real or virtual bus. Peer review is pending.
 
 Implement independent inverter binding, inbound requests, bounded send through the shared gate and reporting for bus-off, uncertain submission and recovery. Reject aliased battery/inverter endpoints before opening. Done when AT-INV-001-04 passes on mock CAN with wrong-binding and stale/recovery cases, without hardware access.
 
