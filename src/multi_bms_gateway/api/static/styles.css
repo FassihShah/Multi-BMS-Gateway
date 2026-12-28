@@ -8,7 +8,7 @@ h1 { font-size: 28px; line-height: 36px; margin: 8px 0 16px; }
 h2 { font-size: 20px; line-height: 28px; margin: 0 0 8px; }
 a { color: #075a80; }
 a:not(:hover) { text-decoration: none; }
-nav a, td a, .action { display: inline-flex; align-items: center; min-height: 44px; min-width: 44px; }
+nav a, main a { display: inline-flex; align-items: center; min-height: 44px; min-width: 44px; }
 nav a[aria-current="page"] { font-weight: 700; text-decoration: underline; }
 button, input { font: inherit; min-height: 44px; border: 1px solid #667a83; border-radius: 8px; padding: 4px 12px; background: #fff; color: #172b36; }
 input { width: 100%; }
