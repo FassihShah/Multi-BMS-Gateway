@@ -19,6 +19,7 @@ let receivedAt = 0;       // performance.now() when it arrived
 let contactUtc = "";
 let reachable = null;
 let polling = false;
+let openBattery;          // battery whose detail page is showing
 
 const $ = (id) => document.getElementById(id);
 
@@ -29,7 +30,8 @@ function el(tag, attrs, ...children) {
   return node;
 }
 
-const link = (href, text) => el("a", { href, id: "link-" + href }, text);
+// Ids let focus survive a redraw, so a link that appears twice on a page needs a place.
+const link = (href, text, place = "") => el("a", { href, id: "link-" + place + href }, text);
 const panel = (title, ...children) => el("section", {}, el("h2", {}, title), ...children);
 const terms = (pairs) => el("dl", {}, ...pairs.flatMap(([k, v]) => [el("dt", {}, k), el("dd", {}, v)]));
 
@@ -95,7 +97,7 @@ function destination() {
 function decisionPanel() {
   const d = snapshot.decision;
   const source = d.source_device_id
-    ? link("#/batteries/" + d.source_device_id, d.source_device_id)
+    ? link("#/batteries/" + d.source_device_id, d.source_device_id, "decision-")
     : "Aggregate of " + d.members.join(" and ");
   return panel("Decision",
     terms([
@@ -351,6 +353,8 @@ function render() {
 function navigate(moveFocus) {
   const { page, id, device } = route();
   const title = id ? "Battery " + id : PAGES[page];
+  const left = openBattery;
+  openBattery = id;
   $("title").textContent = title;
   document.title = title + " · Smart Logics gateway";
   for (const a of document.querySelectorAll("nav a")) {
@@ -360,7 +364,10 @@ function navigate(moveFocus) {
   if (page === "events") $("view").replaceChildren(...eventsView(device));
   else if (snapshot === null) $("view").replaceChildren("Waiting for first snapshot.");
   render();
-  if (moveFocus) $("title").focus();
+  if (!moveFocus) return;
+  // Back on the list, return to the battery that was open.
+  const back = page === "batteries" && !id && left ? $("link-#/batteries/" + left) : null;
+  (back || $("title")).focus();
 }
 
 function announce(text) {

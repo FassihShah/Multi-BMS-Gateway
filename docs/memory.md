@@ -1,6 +1,6 @@
 # Smart Logics gateway execution memory
 
-Checkpoint: 2026-12-24. TASK-001 to TASK-004, TASK-006, TASK-007 (artificial traces), TASK-009 to TASK-011, TASK-015, TASK-018, TASK-019 and the TASK-005 records are merged into `main`; TASK-005 stays open for equipment details. TASK-016 is written on `task/016-release-evidence`. TASK-008, 012, 013, 014 and 017 are blocked on equipment, evidence or approval. Peer review, owner acceptance and the offline reproduction on a fresh laptop are still open.
+Checkpoint: 2026-12-28. TASK-001 to TASK-004, TASK-006, TASK-007 (artificial traces), TASK-009 to TASK-011, TASK-015, TASK-016, TASK-018, TASK-019 and the TASK-005 records are merged into `main`; TASK-005 stays open for equipment details. Readability fixes to TASK-010 are on `task/010-readability-checks`. TASK-008, 012, 013, 014 and 017 are blocked on equipment, evidence or approval. Peer review, owner acceptance and the offline reproduction on a fresh laptop are still open.
 
 ## TASK-016
 
@@ -91,9 +91,21 @@ Choices made during implementation, for review:
 | Test | Result | Limit of the evidence |
 | --- | --- | --- |
 | AT-DIAG-001-01 | Passed in a browser walkthrough | Simulation only. Expired permission, stopped server and aggregate view checked by hand; no automated browser test. |
-| AT-UX-001-01 | Partly run | No horizontal scroll at 320 px, focus moves to the heading on navigation and stays on a link across polls. Screen reader, 200% zoom, measured contrast, reduced motion, 768 px and a full keyboard-only pass were not run. |
+| AT-UX-001-01 | Partly run | See the readability checks below. A screen reader pass, true browser zoom and reduced motion were not run. |
 | Export denial | Passed | Empty, wrong, allowed and over-range requests; the credential field is cleared. Over-row, rate-limit and storage-failure messages were not seen in the browser. |
 | No control | Passed | Write methods are rejected. |
+
+### Readability checks, 2026-12-28
+
+Run in the desktop app's built-in browser against the local simulation, on all four screens and a battery detail.
+
+- Text contrast was at least 6.7:1, and control borders and the focus outline passed 3:1.
+- No horizontal scroll at 320, 640 and 768 px. The 640 px width stands in for 200% zoom on a 1280 px screen.
+- Fixed: links in panels were shorter than the 44 px minimum in the design.
+- Fixed: on Overview, a redraw moved focus from a table link to the earlier link with the same id.
+- Fixed: returning from a battery to the list did not restore focus to that battery's link.
+- There is no JavaScript test runner, so these fixes are checked by hand only.
+- The page redraws once a second. Whether that disturbs a screen reader is untested.
 
 ## TASK-007
 
